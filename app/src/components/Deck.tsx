@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
-import { artFile, artNames, type Card, type Category } from '../data/cards'
+import type { Card, Category } from '../data/cards'
+import { loadArt } from '../prepare'
 import { speak } from '../speak'
 import type { Direction, OpenDeck } from '../storage'
 import { Fan } from './Fan'
 import { FlashCard } from './FlashCard'
-import { BackIcon, CheckIcon, RepeatIcon, SpeakerIcon } from './icons'
+import { BackIcon, CheckIcon, RepeatIcon } from './icons'
 
 const SWIPE_DISTANCE = 90
 const TAP_DISTANCE = 8
@@ -58,9 +59,7 @@ export function Deck({ category, saved, direction, onMark, onKeep }: Props) {
 
   // Sıradaki kartların çizimlerini önceden yükle.
   useEffect(() => {
-    cards.slice(index + 1, index + 4).flatMap((c) => artNames(c.art)).forEach((name) => {
-      new Image().src = `/art/${artFile(name)}`
-    })
+    void loadArt(cards.slice(index, index + 6))
   }, [cards, index])
 
   useEffect(() => {
@@ -121,11 +120,6 @@ export function Deck({ category, saved, direction, onMark, onKeep }: Props) {
           <h1>{category.name}</h1>
           {card && <p aria-label={`${cards.length} karttan ${index + 1}. kart`}>{index + 1}/{cards.length}</p>}
         </div>
-        {card && (
-          <button className="icon-button speak" aria-label={`${canListen ? card.en : 'İngilizce'} kelimesini dinle`} disabled={!canListen} onClick={() => speak(card)}>
-            <SpeakerIcon />
-          </button>
-        )}
       </header>
 
       {card ? (
@@ -134,7 +128,7 @@ export function Deck({ category, saved, direction, onMark, onKeep }: Props) {
             {left > 2 && <div className="slot pile-red card-back" aria-hidden="true" />}
             {left > 1 && <div className="slot pile-pale" aria-hidden="true" />}
             {next && (
-              <div className="slot" key={`${next.id}-${index + 1}`} aria-hidden="true">
+              <div className="slot" key={`${next.id}-${index + 1}`} aria-hidden="true" inert>
                 <FlashCard card={next} position={index + 2} icon={category.icon} direction={direction} flipped={false} />
               </div>
             )}

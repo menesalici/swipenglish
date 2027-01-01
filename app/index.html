@@ -6,11 +6,18 @@
     <meta name="description" content="Kartları kaydırarak İngilizce kelime öğren." />
     <meta name="theme-color" content="#0e4634" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#08291e" media="(prefers-color-scheme: dark)" />
-    <link rel="icon" type="image/svg+xml" href="/art/lion.svg" />
+    <link rel="icon" type="image/png" href="/icon.png" />
+    <link rel="apple-touch-icon" href="/icon.png" />
     <title>SwipEnglish</title>
+    <style>
+      html { background: #0e4634; }
+      @media (prefers-color-scheme: dark) { html { background: #08291e; } }
+      .boot { position: fixed; inset: 0; display: grid; place-items: center; margin: 0; color: #cfe5db; font: 500 17px system-ui, sans-serif; animation: boot .3s .6s both; }
+      @keyframes boot { from { opacity: 0; } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><p class="boot">Kartlar dağıtılıyor…</p></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

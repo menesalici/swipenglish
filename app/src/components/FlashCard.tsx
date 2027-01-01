@@ -1,7 +1,10 @@
 import type { CSSProperties } from 'react'
-import { artFile, type Card } from '../data/cards'
+import { iconUrl } from '../art'
+import type { Card } from '../data/cards'
+import { speak } from '../speak'
 import type { Direction } from '../storage'
 import { CardArt } from './CardArt'
+import { SpeakerIcon } from './icons'
 
 interface Props {
   card: Card
@@ -18,11 +21,22 @@ function Face({ card, position, icon, lang, side, hidden }: Omit<Props, 'directi
   // Sayı kartında köşedeki sıra numarası sayıyla karışmasın.
   const corner = typeof card.art === 'object' && 'number' in card.art ? card.art.number : position
   return (
-    <div className={`face ${side}`} aria-hidden={hidden}>
+    <div className={`face ${side}`} aria-hidden={hidden} inert={hidden}>
       <span className="corner" aria-hidden="true">
         {corner}
-        <img src={`/art/${artFile(icon)}`} alt="" draggable={false} />
+        <img src={iconUrl(icon)} alt="" decoding="sync" draggable={false} />
       </span>
+      {/* Ön yüz Türkçeyse ses cevabı söylerdi; düğme kart dönünce çıkar. */}
+      {(side === 'back' || lang === 'en') && (
+        <button
+          className="speak"
+          aria-label={`${card.en} kelimesini dinle`}
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={() => speak(card)}
+        >
+          <SpeakerIcon />
+        </button>
+      )}
       <div className="window"><CardArt art={card.art} /></div>
       <span className={word.includes(' ') ? 'word two-lines' : 'word'} lang={lang} style={{ '--len': longest } as CSSProperties}>{word}</span>
       <span className="tap-hint" aria-hidden="true">Çevirmek için karta dokun</span>

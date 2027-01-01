@@ -2,24 +2,10 @@ import { useCallback, useEffect, useState } from 'react'
 import { Deck } from './components/Deck'
 import { Home } from './components/Home'
 import { categories } from './data/cards'
+import { useRoute } from './route'
 import {
   loadDecks, loadDirection, loadKnown, saveDecks, saveDirection, saveKnown, type Direction, type OpenDeck,
 } from './storage'
-
-/** Adres #/hayvanlar biçiminde; böylece telefonun geri tuşu da çalışır. */
-function useRoute() {
-  const read = () => window.location.hash.replace(/^#\/?/, '')
-  const [route, setRoute] = useState(read)
-  useEffect(() => {
-    const onChange = () => {
-      setRoute(read())
-      window.scrollTo(0, 0)
-    }
-    window.addEventListener('hashchange', onChange)
-    return () => window.removeEventListener('hashchange', onChange)
-  }, [])
-  return route
-}
 
 export function App() {
   const route = useRoute()

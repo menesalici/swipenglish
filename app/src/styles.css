@@ -5,6 +5,9 @@
   --soft: #cfe5db;
   --shadow: #0a3527;
   --card: #fff;
+  /* Arkada kalan kartlar belirgin biçimde koyu; öndeki kart kenar çizgisiyle ayrılır. */
+  --card-behind: #c9dbd1;
+  --edge: 0 0 0 1.5px rgb(18 38 30 / .4), 0 0 16px rgb(0 0 0 / .28);
   --ink: #12261e;
   --ink-soft: #46594f;
   --red: #c9341f;
@@ -20,7 +23,9 @@
     --felt: #08291e;
     --felt-line: #3d7461;
     --shadow: #041a12;
-    --card: #e9efea;
+    --card: #f4f7f3;
+    --card-behind: #a3bdb0;
+    --edge: 0 0 0 1.5px rgb(4 26 18 / .7), 0 0 18px rgb(0 0 0 / .45);
     --yellow: #f2c433;
     --yellow-edge: #a67e0c;
   }
@@ -49,7 +54,7 @@ a { color: inherit; }
 .c-slate { --c: #5b6678; }
 
 
-.card-back { background: repeating-linear-gradient(45deg, #f2543d 0 8px, #de4430 8px 16px); border: 7px solid var(--card); }
+.card-back { background: repeating-linear-gradient(45deg, #f2543d 0 8px, #de4430 8px 16px); border: 7px solid var(--card-behind); box-shadow: var(--edge); }
 .primary, .secondary { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; padding: 8px 20px; font-weight: 800; font-size: 1.125rem; line-height: 1.2; text-align: center; text-decoration: none; border-radius: 16px; }
 .primary { color: var(--ink); background: var(--yellow); border: 0; box-shadow: 0 4px 0 var(--yellow-edge); }
 .secondary { background: none; border: 2px solid var(--felt-line); }
@@ -66,9 +71,9 @@ a { color: inherit; }
 .table-action { display: flex; flex-direction: column; gap: 16px; text-align: center; color: var(--soft); }
 
 .fan { position: relative; width: 282px; height: 228px; margin: 0 auto; }
-.fan-card { position: absolute; display: flex; flex-direction: column; color: var(--ink); background-color: var(--card); border-radius: 16px; box-shadow: 0 4px 0 var(--shadow); }
+.fan-card { position: absolute; display: flex; flex-direction: column; color: var(--ink); background-color: var(--card); border-radius: 16px; box-shadow: var(--edge), 0 4px 0 var(--shadow); }
 .fan-card.left, .fan-card.right { top: 30px; width: 136px; height: 184px; }
-.fan-card.left { left: 0; padding: 0 64px 0 8px; rotate: -13deg; }
+.fan-card.left { background-color: var(--card-behind); left: 0; padding: 0 64px 0 8px; rotate: -13deg; }
 .fan-card.right { right: 0; rotate: 13deg; }
 .fan-card.front { left: 63px; top: 0; width: 156px; height: 216px; padding: 12px 10px 18px; border-radius: 18px; text-align: center; }
 .fan-card b { font-size: 1.4rem; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; }
@@ -99,10 +104,13 @@ a { color: inherit; }
 /* Kart */
 .card { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .45s cubic-bezier(.3, 1.2, .5, 1); }
 .card.flipped { transform: rotateY(180deg); }
-.face { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 15cqw 5cqw 20px; color: var(--ink); background: var(--card); border-radius: 26px; box-shadow: 0 5px 0 var(--shadow); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.face { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 15cqw 5cqw 20px; color: var(--ink); background: var(--card); border-radius: 26px; box-shadow: var(--edge), 0 5px 0 var(--shadow); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .face.back { transform: rotateY(180deg); }
 .corner { position: absolute; left: 18px; top: 18px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 1.5rem; font-weight: 800; line-height: 1; }
-.corner img { width: 24px; height: 24px; }
+.corner img { width: 24px; height: 24px; object-fit: contain; }
+.speak { position: absolute; z-index: 1; right: 14px; top: 14px; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; color: var(--ink); background: var(--yellow); border: 0; border-radius: 14px; box-shadow: 0 3px 0 var(--yellow-edge); }
+.speak:active { translate: 0 3px; box-shadow: none; }
+.speak:focus-visible { outline-color: var(--ink); }
 .window { flex: 1; min-height: 0; width: 100%; display: grid; place-items: center; container-type: size; }
 /* Uzun kelime kartın genişliğine sığacak kadar küçülür. */
 .word { display: grid; place-items: center; height: 24cqw; font-size: min(21cqw, calc(86cqw / var(--len) / .66)); font-weight: 800; line-height: 1; letter-spacing: -.015em; text-align: center; white-space: nowrap; }
@@ -130,17 +138,15 @@ a { color: inherit; }
 .deck-head h1 { font-size: 1.2rem; line-height: 1.2; }
 .deck-head p { font-size: .9375rem; color: var(--soft); font-variant-numeric: tabular-nums; }
 .icon-button { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 2px solid var(--felt-line); border-radius: 12px; }
-.icon-button.speak { color: var(--ink); background: var(--yellow); border: 0; }
-.icon-button:disabled { color: var(--soft); background: none; border: 2px solid var(--felt-line); opacity: .55; cursor: default; }
 .stage { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; container-type: size; }
 .slot { grid-area: 1 / 1; width: min(calc(100cqw - 20px), 66cqh); height: min(calc(100cqh - 14px), 158cqw); border-radius: 26px; perspective: 1200px; container-type: inline-size; }
 .pile-red { rotate: 4deg; }
-.pile-pale { rotate: -2.5deg; background: #dce9e2; }
+.pile-pale { rotate: -2.5deg; background: var(--card-behind); box-shadow: var(--edge); }
 .slot.top { z-index: 1; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; transition: transform .24s ease-out; }
 .slot.top.dragging { cursor: grabbing; transition: none; }
 .slot.flip { z-index: 2; padding: 0; background: none; border: 0; pointer-events: none; }
-.stamp { position: absolute; top: 6%; padding: 8px 16px; font-size: 1.5rem; font-weight: 800; color: #fff; border-radius: 12px; pointer-events: none; }
-.stamp.yes { right: 7%; background: #1a7a42; rotate: 8deg; }
+.stamp { position: absolute; z-index: 2; top: 84px; padding: 8px 16px; font-size: 1.5rem; font-weight: 800; color: #fff; border-radius: 12px; pointer-events: none; }
+.stamp.yes { left: 7%; background: #1a7a42; rotate: -8deg; }
 .stamp.no { right: 7%; background: var(--red); rotate: 8deg; }
 .piles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; width: 100%; max-width: 460px; margin: 0 auto; }
 .pile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 84px; padding: 0 6px; border-radius: 18px; }

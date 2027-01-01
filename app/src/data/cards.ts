@@ -266,5 +266,5 @@ export function artNames(art: Art): string[] {
   return 'badge' in art ? [art.base, art.badge] : [art.base]
 }
 
-/** "circle-flags:tr" -> "circle-flags-tr.svg" */
-export const artFile = (name: string) => `${name.replace(':', '-')}.svg`
+/** "circle-flags:tr" -> "circle-flags-tr.webp" */
+export const artFile = (name: string) => `${name.replace(':', '-')}.webp`

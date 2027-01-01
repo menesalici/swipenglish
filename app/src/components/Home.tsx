@@ -1,4 +1,7 @@
-import { artFile, categories } from '../data/cards'
+import { useEffect } from 'react'
+import { iconUrl } from '../art'
+import { categories } from '../data/cards'
+import { featured, loadArt } from '../prepare'
 import type { Direction, OpenDeck } from '../storage'
 import { Fan } from './Fan'
 import { ForwardIcon, SwapIcon } from './icons'
@@ -16,12 +19,19 @@ export function Home({ known, decks, direction, onDirection }: Props) {
   const [from, to] = direction === 'en-tr' ? ['İngilizce', 'Türkçe'] : ['Türkçe', 'İngilizce']
   const [fromCode, toCode] = direction === 'en-tr' ? ['EN', 'TR'] : ['TR', 'EN']
 
-  // Yarım deste varsa o, yoksa bilinmeyen kartı olan ilk deste öne çıkar.
-  const open = decks[0]
-  const category = open?.category ?? categories.find((c) => c.cards.some((card) => !known.has(card.id))) ?? categories[0]!
-  const cards = open?.cards ?? category.cards
-  const index = open?.index ?? 0
-  const left = cards.length - index
+  const { open, category, side, front, left } = featured(decks, known)
+
+  // Boş kalınca her destenin ilk kartlarını indir; desteler beklemeden açılır.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      void loadArt(categories.flatMap((c) => {
+        const deck = decks.find((d) => d.category.id === c.id)
+        const index = deck?.index ?? 0
+        return (deck?.cards ?? c.cards).slice(index, index + 2)
+      }))
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [decks])
 
   return (
     <main className="home">
@@ -37,7 +47,7 @@ export function Home({ known, decks, direction, onDirection }: Props) {
       </header>
 
       <section className="table">
-        <Fan side={cards.at(index - 1)!} front={cards[index]!} direction={direction} />
+        <Fan side={side} front={front} direction={direction} />
         <div className="table-action">
           <a className="primary" href={`#/${category.id}`}>
             {category.name} {open ? 'destesine dön' : 'destesiyle başla'}<ForwardIcon />
@@ -58,7 +68,7 @@ export function Home({ known, decks, direction, onDirection }: Props) {
             return (
               <li key={c.id}>
                 <a className={`mini${done === total ? ' done' : ''}`} href={`#/${c.id}`}>
-                  <img src={`/art/${artFile(c.icon)}`} alt="" />
+                  <img src={iconUrl(c.icon)} alt="" />
                   <span className="mini-name">{c.name}</span>
                   <span className="mini-count">
                     {done === 0 ? `${total} kart` : done === total ? 'Tamam' : `${done}/${total}`}

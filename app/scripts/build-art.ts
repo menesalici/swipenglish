@@ -1,7 +1,9 @@
-// cards.ts içinde adı geçen çizimleri ikon setlerinden çıkarıp public/art klasörüne yazar.
+// cards.ts içinde adı geçen çizimleri ikon setlerinden çıkarıp src/generated klasörüne yazar.
+// SVG yerine WebP üretir: iPhone, SVG içindeki gölge efektlerini düşük çözünürlükte çiziyor.
 // "npm run dev" ve "npm run build" bunu kendiliğinden çalıştırır.
 import { createRequire } from 'node:module'
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import sharp from 'sharp'
+import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { artFile, artNames, categories } from '../src/data/cards.ts'
@@ -14,7 +16,11 @@ interface IconSet {
 }
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const out = join(root, 'public', 'art')
+const out = join(root, 'src', 'generated')
+/** Kart çizimi en fazla ~270 px; 3x ekranlarda da net dursun. */
+const CARD_SIZE = 768
+/** Deste ve köşe simgeleri en fazla 66 px. */
+const ICON_SIZE = 200
 const require = createRequire(import.meta.url)
 const sets = new Map<string, IconSet>()
 
@@ -58,12 +64,26 @@ for (const category of categories) {
 }
 
 rmSync(out, { recursive: true, force: true })
-mkdirSync(out, { recursive: true })
-for (const name of names) {
-  const svg = svgFor(name)
-  if (svg) writeFileSync(join(out, artFile(name)), svg)
-  else problems.push(`Çizim bulunamadı: ${name}`)
+mkdirSync(join(out, 'icons'), { recursive: true })
+
+function draw(svg: string, size: number) {
+  const width = Number(/<svg[^>]*?\swidth="([\d.]+)"/.exec(svg)?.[1] ?? /viewBox="\S+ \S+ ([\d.]+)/.exec(svg)?.[1])
+  return sharp(Buffer.from(svg), { density: Math.min(2400, (72 * size) / width) })
+    .resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
 }
+
+const icons = new Set(categories.map((c) => c.icon))
+await Promise.all([...names].map(async (name) => {
+  const svg = svgFor(name)
+  if (!svg) {
+    problems.push(`Çizim bulunamadı: ${name}`)
+    return
+  }
+  await draw(svg, CARD_SIZE).webp({ quality: 86 }).toFile(join(out, artFile(name)))
+  if (icons.has(name)) await draw(svg, ICON_SIZE).webp({ quality: 88 }).toFile(join(out, 'icons', artFile(name)))
+}))
+const logo = svgFor('lion')
+if (logo) await draw(logo, 180).png().toFile(join(root, 'public', 'icon.png'))
 
 if (problems.length) {
   console.error(problems.join('\n'))

@@ -1,9 +1,8 @@
-import { artFile, type Art } from '../data/cards'
-
-const src = (name: string) => `/art/${artFile(name)}`
+import { artUrl } from '../art'
+import type { Art } from '../data/cards'
 
 function Picture({ name, className }: { name: string; className?: string }) {
-  return <img className={className} src={src(name)} alt="" draggable={false} />
+  return <img className={className} src={artUrl(name)} alt="" decoding="sync" draggable={false} />
 }
 
 /** Kartın çizim alanı. Yazı içermez; yazıyı kartın kendisi koyar. */
