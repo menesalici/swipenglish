@@ -6,7 +6,10 @@
  * art  : Fluent Emoji adı. Başka set için "circle-flags:tr" gibi önek kullan.
  *        "custom:apricot" ise art/custom/apricot.svg dosyasını kullanır.
  *
- * Sonra tools/audio klasöründe `npm start` çalıştır: kelimenin sesini üretir.
+ * ex   : örnek cümle ve Türkçesi. art yoksa ex zorunludur.
+ *
+ * Her kelime burada bir kez durur; okul temaları (school.ts) kelimeleri id ile çağırır.
+ * Sonra tools/audio klasöründe `npm start` çalıştır: kelimenin ve cümlenin sesini üretir.
  */
 
 export type Color =
@@ -27,7 +30,19 @@ export interface Card {
   en: string
   tr: string
   color: Color
-  art: Art
+  /** Çizimi olmayan kart, kelimeyi örnek cümlesiyle gösterir. */
+  art?: Art
+  /** Örnek cümle ve Türkçesi. */
+  ex?: [en: string, tr: string]
+  /** Kalıp kartı: cümlenin değişebilen parçasının seçenekleri. */
+  slots?: Slot[]
+}
+
+export interface Slot {
+  /** Cümlenin tamamı; değişen parça köşeli ayraç içinde: "Can I have [a tea], please?" */
+  en: string
+  tr: string
+  art: string
 }
 
 export interface Category {
@@ -45,23 +60,78 @@ export const categories: Category[] = [
   {
     id: 'hayvanlar', name: 'Hayvanlar', color: 'orange', icon: 'lion',
     cards: [
-      { id: 'lion', en: 'Lion', tr: 'Aslan', color: 'orange', art: 'lion' },
+      { id: 'lion', en: 'Lion', tr: 'Aslan', color: 'orange', art: 'lion', ex: ['A lion sleeps for most of the day.', 'Aslan günün çoğunu uyuyarak geçirir.'] },
       { id: 'fish', en: 'Fish', tr: 'Balık', color: 'blue', art: 'fish' },
-      { id: 'bird', en: 'Bird', tr: 'Kuş', color: 'teal', art: 'bird' },
+      { id: 'bird', en: 'Bird', tr: 'Kuş', color: 'teal', art: 'bird', ex: ['A small bird is singing in the tree.', 'Ağaçta küçük bir kuş ötüyor.'] },
       { id: 'cat', en: 'Cat', tr: 'Kedi', color: 'yellow', art: 'cat' },
       { id: 'cow', en: 'Cow', tr: 'İnek', color: 'slate', art: 'cow' },
       { id: 'dog', en: 'Dog', tr: 'Köpek', color: 'brown', art: 'dog' },
       { id: 'duck', en: 'Duck', tr: 'Ördek', color: 'green', art: 'duck' },
-      { id: 'elephant', en: 'Elephant', tr: 'Fil', color: 'slate', art: 'elephant' },
+      { id: 'elephant', en: 'Elephant', tr: 'Fil', color: 'slate', art: 'elephant', ex: ['An elephant drinks water with its trunk.', 'Fil suyu hortumuyla içer.'] },
       { id: 'fox', en: 'Fox', tr: 'Tilki', color: 'orange', art: 'fox' },
       { id: 'turtle', en: 'Turtle', tr: 'Kaplumbağa', color: 'green', art: 'turtle' },
       { id: 'sheep', en: 'Sheep', tr: 'Koyun', color: 'pink', art: 'ewe' },
-      { id: 'wolf', en: 'Wolf', tr: 'Kurt', color: 'slate', art: 'wolf' },
-      { id: 'monkey', en: 'Monkey', tr: 'Maymun', color: 'brown', art: 'monkey' },
+      { id: 'wolf', en: 'Wolf', tr: 'Kurt', color: 'slate', art: 'wolf', ex: ['A wolf lives in a family group.', 'Kurt aile grubu içinde yaşar.'] },
+      { id: 'monkey', en: 'Monkey', tr: 'Maymun', color: 'brown', art: 'monkey', ex: ['The monkey is eating a banana.', 'Maymun muz yiyor.'] },
       { id: 'mouse', en: 'Mouse', tr: 'Fare', color: 'purple', art: 'mouse' },
       { id: 'rabbit', en: 'Rabbit', tr: 'Tavşan', color: 'pink', art: 'rabbit' },
-      { id: 'shark', en: 'Shark', tr: 'Köpekbalığı', color: 'blue', art: 'shark' },
-      { id: 'snake', en: 'Snake', tr: 'Yılan', color: 'green', art: 'snake' },
+      { id: 'shark', en: 'Shark', tr: 'Köpek balığı', color: 'blue', art: 'shark', ex: ['A shark never stops swimming.', 'Köpek balığı yüzmeyi hiç bırakmaz.'] },
+      { id: 'snake', en: 'Snake', tr: 'Yılan', color: 'green', art: 'snake', ex: ['A snake has no legs.', 'Yılanın bacakları yoktur.'] },
+      { id: 'tiger', en: 'Tiger', tr: 'Kaplan', color: 'orange', art: 'tiger-face', ex: ['A tiger hunts alone at night.', 'Kaplan gece tek başına avlanır.'] },
+      { id: 'bear', en: 'Bear', tr: 'Ayı', color: 'brown', art: 'bear', ex: ['The bear is looking for honey.', 'Ayı bal arıyor.'] },
+      { id: 'giraffe', en: 'Giraffe', tr: 'Zürafa', color: 'yellow', art: 'giraffe', ex: ['A giraffe has a very long neck.', 'Zürafanın çok uzun bir boynu vardır.'] },
+      { id: 'zebra', en: 'Zebra', tr: 'Zebra', color: 'slate', art: 'zebra', ex: ['Every zebra has different stripes.', 'Her zebranın çizgileri farklıdır.'] },
+      { id: 'penguin', en: 'Penguin', tr: 'Penguen', color: 'blue', art: 'penguin', ex: ['A penguin can swim, but it can\'t fly.', 'Penguen yüzebilir ama uçamaz.'] },
+      { id: 'parrot', en: 'Parrot', tr: 'Papağan', color: 'green', art: 'parrot', ex: ['My parrot can say my name.', 'Papağanım adımı söyleyebiliyor.'] },
+      { id: 'crocodile', en: 'Crocodile', tr: 'Timsah', color: 'green', art: 'crocodile', ex: ['A crocodile waits quietly in the river.', 'Timsah nehirde sessizce bekler.'] },
+      { id: 'gorilla', en: 'Gorilla', tr: 'Goril', color: 'slate', art: 'gorilla', ex: ['A gorilla eats leaves and fruit.', 'Goril yaprak ve meyve yer.'] },
+      { id: 'leopard', en: 'Leopard', tr: 'Leopar', color: 'yellow', art: 'leopard', ex: ['The leopard is sleeping on a branch.', 'Leopar bir dalda uyuyor.'] },
+      { id: 'whale', en: 'Whale', tr: 'Balina', color: 'blue', art: 'spouting-whale', ex: ['A whale is a mammal, not a fish.', 'Balina balık değil, memelidir.'] },
+      { id: 'eagle', en: 'Eagle', tr: 'Kartal', color: 'brown', art: 'eagle', ex: ['An eagle can see a mouse from the sky.', 'Kartal gökyüzünden bir fareyi görebilir.'] },
+      { id: 'seal', en: 'Seal', tr: 'Fok', color: 'slate', art: 'seal', ex: ['The seal is lying on the ice.', 'Fok buzun üstünde yatıyor.'] },
+      { id: 'seagull', en: 'Seagull', tr: 'Martı', color: 'teal', ex: ['A seagull took my simit!', 'Bir martı simidimi kaptı!'] },
+    ],
+  },
+  {
+    id: 'doga', name: 'Doğa', color: 'green', icon: 'national-park',
+    cards: [
+      { id: 'insect', en: 'Insect', tr: 'Böcek', color: 'green', art: 'beetle', ex: ['An insect has six legs.', 'Böceğin altı bacağı vardır.'] },
+      { id: 'reptile', en: 'Reptile', tr: 'Sürüngen', color: 'teal', art: 'lizard', ex: ['A snake is a reptile.', 'Yılan bir sürüngendir.'] },
+      { id: 'mammal', en: 'Mammal', tr: 'Memeli', color: 'pink', ex: ['A mammal feeds its babies with milk.', 'Memeli, yavrusunu sütle besler.'] },
+      { id: 'tail', en: 'Tail', tr: 'Kuyruk', color: 'orange', ex: ['A monkey has a long tail.', 'Maymunun uzun bir kuyruğu vardır.'] },
+      { id: 'tusk', en: 'Tusk', tr: 'Fil dişi', color: 'slate', ex: ['An elephant has two long tusks.', 'Filin iki uzun dişi vardır.'] },
+      { id: 'paw', en: 'Paw', tr: 'Pati', color: 'brown', art: 'paw-prints', ex: ['The cat is washing its paw.', 'Kedi patisini temizliyor.'] },
+      { id: 'wing', en: 'Wing', tr: 'Kanat', color: 'blue', art: 'wing', ex: ['The bird has a broken wing.', 'Kuşun kanadı kırık.'] },
+      { id: 'farm', en: 'Farm', tr: 'Çiftlik', color: 'red', ex: ['My grandpa has cows on his farm.', 'Dedemin çiftliğinde inekleri var.'] },
+      { id: 'field', en: 'Field', tr: 'Tarla', color: 'yellow', ex: ['The horses are running in the field.', 'Atlar tarlada koşuyor.'] },
+      { id: 'forest', en: 'Forest', tr: 'Orman', color: 'green', art: 'deciduous-tree', ex: ['Bears live in the forest.', 'Ayılar ormanda yaşar.'] },
+      { id: 'jungle', en: 'Jungle', tr: 'Yağmur ormanı', color: 'teal', art: 'palm-tree', ex: ['It rains a lot in the jungle.', 'Yağmur ormanına çok yağmur yağar.'] },
+      { id: 'river', en: 'River', tr: 'Nehir', color: 'blue', ex: ['We swim in the river in summer.', 'Yazın nehirde yüzeriz.'] },
+      { id: 'coast', en: 'Coast', tr: 'Kıyı', color: 'orange', art: 'beach-with-umbrella', ex: ['They have a house on the coast.', 'Kıyıda bir evleri var.'] },
+      { id: 'savanna', en: 'Savanna', tr: 'Savan', color: 'yellow', ex: ['Zebras and lions live in the savanna.', 'Zebralar ve aslanlar savanda yaşar.'] },
+      { id: 'ocean', en: 'Ocean', tr: 'Okyanus', color: 'blue', art: 'water-wave', ex: ['The ocean is very deep.', 'Okyanus çok derindir.'] },
+      { id: 'sky', en: 'Sky', tr: 'Gökyüzü', color: 'teal', art: 'sun-behind-cloud', ex: ['There isn\'t a cloud in the sky.', 'Gökyüzünde tek bulut yok.'] },
+      { id: 'national-park', en: 'National park', tr: 'Milli park', color: 'green', art: 'national-park', ex: ['You can\'t hunt in a national park.', 'Milli parkta avlanamazsın.'] },
+      { id: 'attack', en: 'Attack', tr: 'Saldırmak', color: 'red', ex: ['Tigers attack from behind.', 'Kaplanlar arkadan saldırır.'] },
+      { id: 'move', en: 'Move', tr: 'Hareket etmek', color: 'purple', ex: ['Don\'t move! There is a bee on your arm.', 'Kıpırdama! Kolunda arı var.'] },
+      { id: 'hunt', en: 'Hunt', tr: 'Avlanmak', color: 'brown', ex: ['Owls hunt at night.', 'Baykuşlar gece avlanır.'] },
+      { id: 'run', en: 'Run', tr: 'Koşmak', color: 'orange', art: 'person-running', ex: ['I run in the park every morning.', 'Her sabah parkta koşarım.'] },
+      { id: 'survive', en: 'Survive', tr: 'Hayatta kalmak', color: 'green', ex: ['Camels can survive without water for days.', 'Develer susuz günlerce hayatta kalabilir.'] },
+      { id: 'talk', en: 'Talk', tr: 'Konuşmak', color: 'blue', art: 'speaking-head', ex: ['Can we talk after class?', 'Dersten sonra konuşabilir miyiz?'] },
+      { id: 'fly', en: 'Fly', tr: 'Uçmak', color: 'teal', art: 'dove', ex: ['Penguins can\'t fly.', 'Penguenler uçamaz.'] },
+      { id: 'climb', en: 'Climb', tr: 'Tırmanmak', color: 'slate', art: 'person-climbing', ex: ['Cats can climb trees.', 'Kediler ağaca tırmanabilir.'] },
+      { id: 'swing', en: 'Swing', tr: 'Sallanmak', color: 'pink', ex: ['The monkeys swing from tree to tree.', 'Maymunlar ağaçtan ağaca sallanır.'] },
+      { id: 'wild', en: 'Wild', tr: 'Vahşi', color: 'red', ex: ['Don\'t feed wild animals.', 'Vahşi hayvanları beslemeyin.'] },
+      { id: 'huge', en: 'Huge', tr: 'Devasa', color: 'blue', ex: ['The whale was huge, like a bus.', 'Balina devasaydı, otobüs gibiydi.'] },
+      { id: 'enormous', en: 'Enormous', tr: 'Kocaman', color: 'purple', ex: ['They live in an enormous house.', 'Kocaman bir evde yaşıyorlar.'] },
+      { id: 'furry', en: 'Furry', tr: 'Tüylü', color: 'brown', art: 'poodle', ex: ['My cat is small and furry.', 'Kedim küçük ve tüylü.'] },
+      { id: 'quiet', en: 'Quiet', tr: 'Sessiz', color: 'slate', art: 'shushing-face', ex: ['Please be quiet in the library.', 'Kütüphanede lütfen sessiz ol.'] },
+      { id: 'scary', en: 'Scary', tr: 'Korkutucu', color: 'purple', ex: ['That film was too scary for me.', 'O film benim için fazla korkutucuydu.'] },
+      { id: 'quick', en: 'Quick', tr: 'Çabuk', color: 'yellow', art: 'high-voltage', ex: ['Let\'s have a quick breakfast.', 'Çabucak bir kahvaltı yapalım.'] },
+      { id: 'strong', en: 'Strong', tr: 'Güçlü', color: 'orange', art: 'flexed-biceps', ex: ['My sister is stronger than me.', 'Ablam benden güçlü.'] },
+      { id: 'dangerous', en: 'Dangerous', tr: 'Tehlikeli', color: 'red', art: 'warning', ex: ['It\'s dangerous to swim here.', 'Burada yüzmek tehlikeli.'] },
+      { id: 'fast', en: 'Fast', tr: 'Hızlı', color: 'blue', art: 'racing-car', ex: ['This train is very fast.', 'Bu tren çok hızlı.'] },
+      { id: 'slow', en: 'Slow', tr: 'Yavaş', color: 'green', art: 'snail', ex: ['My computer is slow today.', 'Bilgisayarım bugün yavaş.'] },
     ],
   },
   {
@@ -259,7 +329,8 @@ export const categories: Category[] = [
 ]
 
 /** Bir kartın kullandığı tüm çizim adları. */
-export function artNames(art: Art): string[] {
+export function artNames(art: Art | undefined): string[] {
+  if (!art) return []
   if (typeof art === 'string') return [art]
   if ('number' in art) return []
   if ('month' in art) return [art.icon]

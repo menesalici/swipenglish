@@ -7,6 +7,8 @@ import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { artFile, artNames, categories } from '../src/data/cards.ts'
+import { situations } from '../src/data/phrases.ts'
+import { THEME_ICONS } from '../src/data/school.ts'
 
 interface IconSet {
   width?: number
@@ -50,13 +52,18 @@ function svgFor(name: string): string | null {
 const problems: string[] = []
 const ids = new Set<string>()
 const names = new Set<string>()
-for (const category of categories) {
+Object.values(THEME_ICONS).forEach((name) => names.add(name))
+const hasAudio = (file: string) => existsSync(join(root, 'public', 'audio', `${file}.mp3`))
+for (const category of [...categories, ...situations]) {
   names.add(category.icon)
   for (const card of category.cards) {
     if (ids.has(card.id)) problems.push(`Aynı id iki kez kullanılmış: ${card.id}`)
     ids.add(card.id)
     artNames(card.art).forEach((name) => names.add(name))
-    if (!existsSync(join(root, 'public', 'audio', `${card.id}.mp3`))) problems.push(`Ses dosyası yok: ${card.id} (tools/audio klasöründe npm start)`)
+    card.slots?.forEach((slot) => names.add(slot.art))
+    if (!card.art && !card.ex) problems.push(`Çizimi de örnek cümlesi de yok: ${card.id}`)
+    const files = card.slots ? card.slots.map((_, i) => `${card.id}-${i}`) : card.ex ? [card.id, `${card.id}-s`] : [card.id]
+    files.filter((file) => !hasAudio(file)).forEach((file) => problems.push(`Ses dosyası yok: ${file} (tools/audio klasöründe npm start)`))
   }
 }
 
@@ -69,7 +76,7 @@ function draw(svg: string, size: number) {
     .resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
 }
 
-const icons = new Set(categories.map((c) => c.icon))
+const icons = new Set([...categories.map((c) => c.icon), ...situations.map((c) => c.icon), ...Object.values(THEME_ICONS)])
 await Promise.all([...names].map(async (name) => {
   const svg = svgFor(name)
   if (!svg) {

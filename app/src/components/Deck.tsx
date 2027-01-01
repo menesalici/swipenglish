@@ -3,21 +3,22 @@ import type { Card, Category } from '../data/cards'
 import { loadArt } from '../prepare'
 import { speak } from '../speak'
 import type { Direction, OpenDeck } from '../storage'
-import { Fan } from './Fan'
+import { CardArt } from './CardArt'
 import { FlashCard } from './FlashCard'
 import { BackIcon, CheckIcon, RepeatIcon } from './icons'
 
 const SWIPE_DISTANCE = 90
 const TAP_DISTANCE = 8
 const LEAVE_MS = 240
-/** Masada aynı anda duran kart sayısı. */
-const VISIBLE = 4
-/** Bekleyen kartın eğimi sırasına bağlıdır. İki sıra arkadaki kart aynı eğimde olduğu için
- *  desteye alttan eklenen kart görünmez; deste yalnızca önden azalır. */
-const restTilt = (i: number) => (i % 2 ? -2.5 : 3.5)
+/** Öndeki kart, altından görünen sıradaki kart ve görünmeden hazırlanan bir kart daha. */
+const VISIBLE = 3
 
 interface Props {
   category: Category
+  /** Geri düğmesinin adresi. */
+  back: string
+  /** Deste bitince önerilen çalışma. */
+  next: { href: string; label: string } | undefined
   /** Bu deste yarım kaldıysa kaldığı yer. */
   saved: OpenDeck | undefined
   direction: Direction
@@ -25,7 +26,7 @@ interface Props {
   onKeep: (id: string, open: OpenDeck | null) => void
 }
 
-export function Deck({ category, saved, direction, onMark, onKeep }: Props) {
+export function Deck({ category, back, next, saved, direction, onMark, onKeep }: Props) {
   const [cards, setCards] = useState<Card[]>(saved?.cards ?? category.cards)
   const [index, setIndex] = useState(saved?.index ?? 0)
   const [round, setRound] = useState(0)
@@ -116,15 +117,15 @@ export function Deck({ category, saved, direction, onMark, onKeep }: Props) {
   const hint = leaving || Math.max(-1, Math.min(1, drag / SWIPE_DISTANCE))
 
   const learned = index - again.length
+  const last = (again[0] ?? cards.at(-1))!
 
   return (
     <main className="deck">
       <header className="deck-head">
-        <a className="icon-button" href="#/" aria-label="Destelere dön"><BackIcon /></a>
-        <div>
-          <h1>{category.name}</h1>
-          {card && <p aria-label={`${cards.length} karttan ${index + 1}. kart`}>{index + 1}/{cards.length}</p>}
-        </div>
+        <a className="icon-button" href={back} aria-label="Geri dön"><BackIcon /></a>
+        <h1>{category.name}</h1>
+        {card && <span aria-label={`${cards.length} karttan ${index + 1}. kart`}>{index + 1}/{cards.length}</span>}
+        <div className="bar" aria-hidden="true"><i style={{ width: `${(index / cards.length) * 100}%` }} /></div>
       </header>
 
       {card ? (
@@ -133,9 +134,9 @@ export function Deck({ category, saved, direction, onMark, onKeep }: Props) {
             {cards.slice(index, index + VISIBLE).map((c, offset) => {
               const i = index + offset
               const top = offset === 0
-              // Öndeki kart giderken sıradaki kart doğrulup öne geçer; gerisi yerinden oynamaz.
+              // Öndeki kart giderken sıradaki kart büyüyüp öne geçer.
               const rising = offset === 1 && leaving !== 0
-              const face = <FlashCard card={c} position={i + 1} icon={category.icon} direction={direction} flipped={top && flipped} />
+              const face = <FlashCard card={c} direction={direction} flipped={top && flipped} />
               return top ? (
                 <div
                   key={`${round}-${i}`}
@@ -153,8 +154,8 @@ export function Deck({ category, saved, direction, onMark, onKeep }: Props) {
               ) : (
                 <div
                   key={`${round}-${i}`}
-                  className={`slot${rising ? '' : ' under'}`}
-                  style={{ zIndex: VISIBLE - offset, transform: `translateX(0px) rotate(${rising ? 0 : restTilt(i)}deg)` }}
+                  className={`slot${rising ? '' : ' under'}${offset > 1 ? ' waiting' : ''}`}
+                  style={{ zIndex: VISIBLE - offset }}
                   aria-hidden="true"
                   inert
                 >
@@ -170,17 +171,17 @@ export function Deck({ category, saved, direction, onMark, onKeep }: Props) {
           </p>
           <nav className="piles" aria-label="Kart işlemleri">
             <button className="pile no" onClick={() => answer(false)}>
-              <span><RepeatIcon />Tekrar</span><small>{again.length} kart</small>
+              <RepeatIcon />Tekrar{again.length > 0 && <small>{again.length}</small>}
             </button>
             <button className="pile yes" onClick={() => answer(true)}>
-              <span><CheckIcon />Biliyorum</span><small>{learned} kart</small>
+              <CheckIcon />Biliyorum{learned > 0 && <small>{learned}</small>}
             </button>
           </nav>
         </>
       ) : (
         <section className={`finish${again.length ? ' has-again' : ''}`}>
           <div className="finish-body">
-            <Fan side={(again[1] ?? cards.at(-2) ?? cards[0])!} front={(again[0] ?? cards.at(-1))!} direction={direction} />
+            <div className={`finish-art c-${last.color}`} aria-hidden="true"><CardArt art={last.art ?? category.icon} /></div>
             <h2>{again.length === 0 ? 'Hepsini bildin!' : 'Deste bitti'}</h2>
             <p>{cards.length} karttan {learned} tanesini bildin.</p>
             {again.length > 0 && (
@@ -191,8 +192,9 @@ export function Deck({ category, saved, direction, onMark, onKeep }: Props) {
           </div>
           <div className="finish-actions">
             {again.length > 0 && <button className="primary" onClick={() => restart(again)}>Bu {again.length} kartı tekrar et</button>}
-            <button className={again.length ? 'secondary' : 'primary'} onClick={() => restart(category.cards)}>Baştan başla</button>
-            <a className="secondary" href="#/">Başka deste seç</a>
+            {next && again.length === 0 && <a className="primary" href={next.href}>{next.label}</a>}
+            <button className={again.length || next ? 'secondary' : 'primary'} onClick={() => restart(category.cards)}>Baştan başla</button>
+            <a className="secondary" href={back}>{next ? 'Temaya dön' : 'Başka deste seç'}</a>
           </div>
         </section>
       )}

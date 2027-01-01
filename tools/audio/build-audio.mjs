@@ -1,5 +1,6 @@
-// Kartlardaki kelimeleri Kokoro ile tek sesten okutur, app/public/audio klasörüne yazar.
-// Yalnızca yeni ya da okunuşu değişen kelimeleri üretir:
+// Kartlardaki kelimeleri, örnek cümleleri ve kalıpları Kokoro ile tek sesten okutur, app/public/audio klasörüne yazar:
+// lion.mp3 kelime, lion-s.mp3 örnek cümlesi, p-can-i-have-0.mp3 kalıbın ilk hâli.
+// Yalnızca yeni ya da okunuşu değişenleri üretir:
 //
 //   cd tools/audio && npm install && npm start
 //
@@ -10,6 +11,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { phonemize } from 'phonemizer'
 import { categories } from '../../app/src/data/cards.ts'
+import { situations } from '../../app/src/data/phrases.ts'
 
 const file = fileURLToPath(import.meta.url)
 const out = join(dirname(file), '..', '..', 'app', 'public', 'audio')
@@ -42,6 +44,13 @@ async function soundsOf(text) {
   return ALPHABET.reduce((sounds, [from, to]) => sounds.replaceAll(from, to), ipa)
 }
 
+/** Cümlede noktalama korunur; tonlamayı o belirler. */
+async function sentenceSounds(text) {
+  const parts = text.replaceAll('’', "'").split(/([.,!?]+)/).map((part) => part.trim()).filter(Boolean)
+  const sounds = await Promise.all(parts.map((part) => (/^[.,!?]/.test(part) ? part[0] : soundsOf(part))))
+  return sounds.join(' ').replace(/ ([.,!?])/g, '$1')
+}
+
 /** Modelin her seste bıraktığı 4,8 kHz'lik ince çınlamayı siler. */
 function notch(x, hz = 4800, q = 25) {
   const w = (2 * Math.PI * hz) / RATE
@@ -57,16 +66,29 @@ function notch(x, hz = 4800, q = 25) {
 const FRAME = RATE / 200
 const rms = (x, from, to) => Math.sqrt(x.subarray(from, to).reduce((sum, v) => sum + v * v, 0) / (to - from))
 
-/** Taşıyıcı cümleden sonraki boşluğu bulup yalnızca kelimeyi alır. */
-function cutWord(x) {
+function loudFrames(x) {
   const levels = Array.from({ length: Math.floor(x.length / FRAME) }, (_, i) => rms(x, i * FRAME, (i + 1) * FRAME))
   const floor = Math.max(...levels) * 10 ** (-34 / 20)
-  const loud = levels.flatMap((level, i) => (level > floor ? [i] : []))
+  return levels.flatMap((level, i) => (level > floor ? [i] : []))
+}
+
+function cutSentence(x) {
+  const loud = loudFrames(x)
+  return trim(x, loud[0], loud.at(-1))
+}
+
+/** Taşıyıcı cümleden sonraki boşluğu bulup yalnızca kelimeyi alır. */
+function cutWord(x) {
+  const loud = loudFrames(x)
   const next = loud.findIndex((frame, i) => i > 0 && frame - loud[i - 1] > 16)
   const carrierEnd = (loud[next - 1] * FRAME) / RATE
   if (next < 0 || carrierEnd < 0.8 || carrierEnd > 1.5) throw new Error('cümle ile kelime arasındaki boşluk bulunamadı')
-  const from = loud[next] * FRAME - 0.05 * RATE
-  const to = Math.min(x.length, (loud.at(-1) + 1) * FRAME + 0.08 * RATE)
+  return trim(x, loud[next], loud.at(-1))
+}
+
+function trim(x, first, last) {
+  const from = Math.max(0, first * FRAME - 0.05 * RATE)
+  const to = Math.min(x.length, (last + 1) * FRAME + 0.08 * RATE)
   const word = x.slice(from, to)
   const fadeIn = 0.01 * RATE
   const fadeOut = 0.05 * RATE
@@ -88,12 +110,12 @@ function level(x) {
 async function work(todo) {
   const [{ KokoroTTS }, { Mp3Encoder }] = await Promise.all([import('kokoro-js'), import('@breezystack/lamejs')])
   const tts = await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', { dtype: 'q8', device: 'cpu' })
-  for (const [id, sounds] of todo) {
+  for (const [id, sounds, isSentence] of todo) {
     // Kokoro tek başına söylenen kısa kelimenin başına fazladan ses ekliyor; cümle içinde söyletip kesiyoruz.
-    const { input_ids } = tts.tokenizer(`ðə wˈɜɹd ɪz: ${sounds}.`, { truncation: true })
+    const { input_ids } = tts.tokenizer(isSentence ? sounds : `ðə wˈɜɹd ɪz: ${sounds}.`, { truncation: true })
     const { audio } = await tts.generate_from_ids(input_ids, { voice: VOICE, speed: SPEED })
     try {
-      const word = level(cutWord(notch(audio)))
+      const word = level((isSentence ? cutSentence : cutWord)(notch(audio)))
       const encoder = new Mp3Encoder(1, RATE, 64)
       const body = encoder.encodeBuffer(Int16Array.from(word, (v) => v * 32767))
       writeFileSync(join(out, `${id}.mp3`), Buffer.concat([Buffer.from(body), Buffer.from(encoder.flush())]))
@@ -108,9 +130,14 @@ async function main() {
   const saved = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, 'utf8')) : {}
   const words = saved.recipe === RECIPE ? saved.words : {}
   const cards = categories.flatMap((category) => category.cards)
-  const all = await Promise.all(cards.map(async (card) => [card.id, await soundsOf(card.en)]))
+  const phrases = situations.flatMap((situation) => situation.cards)
+  const all = await Promise.all([
+    ...cards.map(async (card) => [card.id, await soundsOf(card.en), false]),
+    ...cards.filter((card) => card.ex).map(async (card) => [`${card.id}-s`, await sentenceSounds(card.ex[0]), true]),
+    ...phrases.flatMap((card) => card.slots.map(async (slot, i) => [`${card.id}-${i}`, await sentenceSounds(slot.en.replace(/[[\]]/g, '')), true])),
+  ])
   const todo = all.filter(([id, sounds]) => words[id] !== sounds || !existsSync(join(out, `${id}.mp3`)))
-  console.log(`${cards.length} kelimeden ${todo.length} tanesi üretilecek.`)
+  console.log(`${all.length} sesten ${todo.length} tanesi üretilecek.`)
 
   const failed = []
   await Promise.all(todo.slice(0, WORKERS).map((_, part) => new Promise((done) => {

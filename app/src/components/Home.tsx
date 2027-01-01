@@ -3,7 +3,7 @@ import { iconUrl } from '../art'
 import { categories } from '../data/cards'
 import { featured, loadArt } from '../prepare'
 import type { Direction, OpenDeck } from '../storage'
-import { Fan } from './Fan'
+import { CardArt } from './CardArt'
 import { ForwardIcon, SwapIcon } from './icons'
 
 interface Props {
@@ -13,29 +13,28 @@ interface Props {
   onDirection: (direction: Direction) => void
 }
 
-const allCards = categories.flatMap((c) => c.cards)
+const total = categories.reduce((sum, c) => sum + c.cards.length, 0)
 
 export function Home({ known, decks, direction, onDirection }: Props) {
   const [from, to] = direction === 'en-tr' ? ['İngilizce', 'Türkçe'] : ['Türkçe', 'İngilizce']
   const [fromCode, toCode] = direction === 'en-tr' ? ['EN', 'TR'] : ['TR', 'EN']
-
-  const { open, category, side, front, left } = featured(decks, known)
+  const { open, category, front, index, left } = featured(decks, known)
 
   // Boş kalınca her destenin ilk kartlarını indir; desteler beklemeden açılır.
   useEffect(() => {
     const timer = setTimeout(() => {
       void loadArt(categories.flatMap((c) => {
         const deck = decks.find((d) => d.category.id === c.id)
-        const index = deck?.index ?? 0
-        return (deck?.cards ?? c.cards).slice(index, index + 2)
+        const at = deck?.index ?? 0
+        return (deck?.cards ?? c.cards).slice(at, at + 2)
       }))
     }, 300)
     return () => clearTimeout(timer)
   }, [decks])
 
   return (
-    <main className="home">
-      <header className="home-head">
+    <main className="page">
+      <header className="page-head">
         <h1>SwipEnglish</h1>
         <button
           className="direction"
@@ -46,33 +45,32 @@ export function Home({ known, decks, direction, onDirection }: Props) {
         </button>
       </header>
 
-      <section className="table">
-        <Fan side={side} front={front} direction={direction} />
-        <div className="table-action">
-          <a className="primary" href={`#/${category.id}`}>
-            {category.name} {open ? 'destesine dön' : 'destesiyle başla'}<ForwardIcon />
-          </a>
-          <p>{open ? `Destede ${left} kart kaldı` : `Destede ${left} kart var`}</p>
-        </div>
-      </section>
+      <a className="hero" href={`#/${category.id}`}>
+        <span className="hero-text">
+          <small>{open ? 'Kaldığın yer' : 'Buradan başla'}</small>
+          <b>{category.name}</b>
+          <small>{open ? `Sırada ${index + 1}. kart var` : `${left} kart`}</small>
+        </span>
+        <span className="pill">{open ? 'Devam et' : 'Başla'} <ForwardIcon /></span>
+        <span className={`hero-art c-${front.color}`} aria-hidden="true">
+          <CardArt art={front.art ?? category.icon} />
+        </span>
+      </a>
 
       <section>
-        <div className="decks-head">
-          <h2>Desteler</h2>
-          <span>{allCards.filter((card) => known.has(card.id)).length}/{allCards.length} kelime</span>
+        <div className="section-head">
+          <h2>Konular</h2>
+          <span>{total} kelimeden {categories.reduce((sum, c) => sum + c.cards.filter((card) => known.has(card.id)).length, 0)} tamam</span>
         </div>
-        <ul className="decks">
+        <ul className="tiles">
           {categories.map((c) => {
-            const total = c.cards.length
             const done = c.cards.filter((card) => known.has(card.id)).length
             return (
               <li key={c.id}>
-                <a className={`mini${done === total ? ' done' : ''}`} href={`#/${c.id}`}>
+                <a className={`tile c-${c.color}`} href={`#/${c.id}`}>
+                  <b>{c.name}</b>
+                  <small>{done === 0 ? `${c.cards.length} kart` : done === c.cards.length ? 'Hepsi tamam' : `${done}/${c.cards.length} kart`}</small>
                   <img src={iconUrl(c.icon)} alt="" />
-                  <span className="mini-name">{c.name}</span>
-                  <span className="mini-count">
-                    {done === 0 ? `${total} kart` : done === total ? 'Tamam' : `${done}/${total}`}
-                  </span>
                 </a>
               </li>
             )

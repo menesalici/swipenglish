@@ -1,4 +1,5 @@
-import { categories, type Card, type Category } from './data/cards'
+import type { Card, Category } from './data/cards'
+import { decks as allDecks } from './data/school'
 
 export type Direction = 'en-tr' | 'tr-en'
 
@@ -11,6 +12,7 @@ export interface OpenDeck {
 }
 
 const KNOWN = 'swipenglish.known'
+const WRITTEN = 'swipenglish.written'
 const DIRECTION = 'swipenglish.direction'
 const DECKS = 'swipenglish.decks'
 
@@ -41,6 +43,10 @@ function readList(key: string): unknown[] {
 export const loadKnown = () => new Set(readList(KNOWN).filter((v) => typeof v === 'string'))
 export const saveKnown = (known: Set<string>) => write(KNOWN, JSON.stringify([...known]))
 
+/** Yazarak da doğru bilinen kelimeler. */
+export const loadWritten = () => new Set(readList(WRITTEN).filter((v) => typeof v === 'string'))
+export const saveWritten = (written: Set<string>) => write(WRITTEN, JSON.stringify([...written]))
+
 export const loadDirection = (): Direction => (read(DIRECTION) === 'tr-en' ? 'tr-en' : 'en-tr')
 export const saveDirection = (direction: Direction) => write(DIRECTION, direction)
 
@@ -48,7 +54,7 @@ export const saveDirection = (direction: Direction) => write(DIRECTION, directio
 export function loadDecks(): OpenDeck[] {
   return readList(DECKS).flatMap((value) => {
     const saved = (value ?? {}) as Record<string, unknown>
-    const category = categories.find((c) => c.id === saved.category)
+    const category = allDecks.find((c) => c.id === saved.category)
     if (!category || !Array.isArray(saved.cards) || !Array.isArray(saved.again)) return []
     const find = (ids: unknown[]) => ids.flatMap((id) => category.cards.find((c) => c.id === id) ?? [])
     const cards = find(saved.cards)
