@@ -16,7 +16,7 @@ import { situations } from '../../app/src/data/phrases.ts'
 const file = fileURLToPath(import.meta.url)
 const out = join(dirname(file), '..', '..', 'app', 'public', 'audio')
 const manifestFile = join(dirname(file), 'sounds.json')
-const WORKERS = 3
+const WORKERS = Number(process.env.WORKERS ?? 3)
 const RATE = 24000
 const VOICE = 'af_heart'
 const SPEED = 0.9
@@ -25,9 +25,14 @@ const RECIPE = `${VOICE} ${SPEED} v1`
 
 /** Otomatik okunuşun yanıldığı kelimeler (CMU sözlüğüyle karşılaştırılarak bulundu). */
 const FIXES = {
+  Antalya: 'ɑntˈɑljə',
+  Ayşe: 'ˈIʃɛ',
   Courgette: 'kʊɹʒˈɛt',
+  Kazakhstan: 'kˌɑzəkstˈɑn',
+  Kyrgyzstan: 'kˈɪɹɡɪstˌɑn',
   Mercury: 'mˈɜɹkjəɹi',
   Onion: 'ˈʌnjən',
+  Raincoat: 'ɹˈAnkOt',
   Türkiye: 'tˈɜɹkijə',
   Uranus: 'jˈʊɹənəs',
   Zero: 'zˈɪɹO',
@@ -39,11 +44,12 @@ const ALPHABET = [
   ['ɐ', 'ə'], ['ɜːɹ', 'ɜɹ'], ['ɜː', 'ɜɹ'], ['ɪə', 'iə'], ['ː', ''], ['ɾ', 'T'], ['o', 'ɔ'], ['ɹɹ', 'ɹ'],
 ]
 
-/** Cümle içinde de düzeltilmesi gereken adlar. */
-const NAMES = /\b(Türkiye)\b/
+/** Cümle içinde de düzeltilmesi gereken kelimeler. */
+const NAMES = /\b(Antalya|Ayşe|Kazakhstan|Kyrgyzstan|raincoat|Türkiye)\b/i
 
 async function soundsOf(text) {
-  if (FIXES[text]) return FIXES[text]
+  const fixed = FIXES[text] ?? FIXES[text[0].toUpperCase() + text.slice(1)]
+  if (fixed) return fixed
   if (NAMES.test(text)) {
     const parts = text.split(NAMES).map((part) => part.trim()).filter(Boolean)
     return (await Promise.all(parts.map(soundsOf))).join(' ')
@@ -120,10 +126,13 @@ async function work(todo) {
   const tts = await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', { dtype: 'q8', device: 'cpu' })
   for (const [id, sounds, isSentence] of todo) {
     // Kokoro tek başına söylenen kısa kelimenin başına fazladan ses ekliyor; cümle içinde söyletip kesiyoruz.
-    const { input_ids } = tts.tokenizer(isSentence ? sounds : `ðə wˈɜɹd ɪz: ${sounds}.`, { truncation: true })
-    const { audio } = await tts.generate_from_ids(input_ids, { voice: VOICE, speed: SPEED })
+    const say = async (text) => {
+      const { input_ids } = tts.tokenizer(text, { truncation: true })
+      return notch((await tts.generate_from_ids(input_ids, { voice: VOICE, speed: SPEED })).audio)
+    }
     try {
-      const word = level((isSentence ? cutSentence : cutWord)(notch(audio)))
+      const word = level(isSentence ? cutSentence(await say(sounds)) : await say(`ðə wˈɜɹd ɪz: ${sounds}.`).then(cutWord)
+        .catch(async () => cutWord(await say(`ðɪs wˈɜɹd ɪz: ${sounds}.`))))
       const encoder = new Mp3Encoder(1, RATE, 64)
       const body = encoder.encodeBuffer(Int16Array.from(word, (v) => v * 32767))
       writeFileSync(join(out, `${id}.mp3`), Buffer.concat([Buffer.from(body), Buffer.from(encoder.flush())]))
@@ -147,20 +156,26 @@ async function main() {
   const todo = all.filter(([id, sounds]) => words[id] !== sounds || !existsSync(join(out, `${id}.mp3`)))
   console.log(`${all.length} sesten ${todo.length} tanesi üretilecek.`)
 
+  const save = () => {
+    const current = all.filter(([id]) => words[id]).map(([id]) => [id, words[id]])
+    current.sort(([a], [b]) => a.localeCompare(b, 'en'))
+    writeFileSync(manifestFile, `${JSON.stringify({ recipe: RECIPE, words: Object.fromEntries(current) }, null, 2)}\n`)
+  }
   const failed = []
-  await Promise.all(todo.slice(0, WORKERS).map((_, part) => new Promise((done) => {
+  let done = 0
+  await Promise.all(todo.slice(0, WORKERS).map((_, part) => new Promise((finish) => {
     const worker = fork(file)
     worker.on('message', ({ id, sounds, error }) => {
       if (error) failed.push(`${id}: ${error}`)
       else words[id] = sounds
+      // Yarıda kesilirse yapılanlar boşa gitmesin.
+      if (++done % 25 === 0) save()
     })
-    worker.on('exit', done)
+    worker.on('exit', finish)
     worker.send(todo.filter((_, i) => i % WORKERS === part))
   })))
 
-  const current = all.filter(([id]) => words[id]).map(([id]) => [id, words[id]])
-  current.sort(([a], [b]) => a.localeCompare(b, 'en'))
-  writeFileSync(manifestFile, `${JSON.stringify({ recipe: RECIPE, words: Object.fromEntries(current) }, null, 2)}\n`)
+  save()
   const missing = all.filter(([id, sounds]) => words[id] !== sounds).map(([id]) => id)
   console.log(missing.length ? `Üretilemeyen: ${missing.join(', ')}\n${failed.join('\n')}` : 'Bütün sesler hazır.')
   if (missing.length) process.exitCode = 1

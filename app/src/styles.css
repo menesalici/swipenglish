@@ -123,7 +123,14 @@ small { font-size: .9375rem; }
 .back .word { min-height: 17cqw; font-size: min(14cqw, calc(86cqw / var(--len) / .6)); }
 .back .word.two-lines { font-size: min(11cqw, calc(86cqw / var(--len) / .6)); }
 .tap-hint { margin-top: 10px; font-size: .9375rem; color: var(--card-muted); }
-.text-art { max-width: 15em; font-size: min(10.5cqw, 16cqh); line-height: 1.25; text-align: center; text-wrap: balance; color: var(--card-muted); }
+/* Çizimi olmayan kart: kelime iki yüzde de ortada, cümlesi hemen altında. */
+.face.plain { justify-content: center; gap: 7cqw; }
+.plain .word { min-height: 0; font-size: min(19cqw, calc(86cqw / var(--len) / .6)); }
+.plain .word.two-lines { font-size: min(14cqw, calc(86cqw / var(--len) / .6)); }
+.plain .tap-hint { position: absolute; bottom: 20px; }
+.plain .example { margin: 0; padding: 18px; font-size: 1.3rem; }
+.plain .example small { margin-top: 6px; font-size: 1.1rem; }
+.text-art { max-width: 15em; font-size: 7.6cqw; line-height: 1.3; text-align: center; text-wrap: balance; color: var(--card-muted); }
 .text-art b { color: var(--c); }
 .example { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 12px; padding: 14px 16px; text-align: left; font-size: 1.08rem; line-height: 1.3; color: var(--card-ink); background: rgb(255 255 255 / .62); border: 0; border-radius: 22px; }
 .example svg { flex: none; width: 22px; }
@@ -176,6 +183,7 @@ small { font-size: .9375rem; }
 .pile small { min-width: 26px; padding: 2px 6px; font-size: .9rem; border-radius: 13px; background: rgb(127 140 131 / .25); }
 .pile.no { background: var(--soft); }
 .pile.yes { color: var(--on-green); background: var(--green); }
+@media (max-height: 700px) { .phrase { padding-top: 7cqw; } .sentence { font-size: min(7.8cqw, 2.3rem); } .choices { gap: 6px; padding-top: 6px; } .choices button { min-height: 40px; padding: 4px 12px; } .phrase .tap-hint { display: none; } }
 @media (max-height: 600px) { .pile { height: 52px; } .deck { gap: 10px; } }
 
 .finish { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; text-align: center; }

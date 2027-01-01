@@ -50,8 +50,12 @@ export const saveWritten = (written: Set<string>) => write(WRITTEN, JSON.stringi
 export const loadDirection = (): Direction => (read(DIRECTION) === 'tr-en' ? 'tr-en' : 'en-tr')
 export const saveDirection = (direction: Direction) => write(DIRECTION, direction)
 
-/** Kayıttaki kartlardan biri artık yoksa o deste atlanır ve baştan başlar. */
+/**
+ * Kayıttaki kartlardan biri artık yoksa o deste atlanır ve baştan başlar.
+ * Deste yarım kaldıktan sonra eklenen kartlar sıradaki kart olarak araya girer.
+ */
 export function loadDecks(): OpenDeck[] {
+  const known = loadKnown()
   return readList(DECKS).flatMap((value) => {
     const saved = (value ?? {}) as Record<string, unknown>
     const category = allDecks.find((c) => c.id === saved.category)
@@ -62,7 +66,10 @@ export function loadDecks(): OpenDeck[] {
     const index = Number(saved.index)
     const valid = cards.length === saved.cards.length && again.length === saved.again.length
       && Number.isInteger(index) && index > 0 && index < cards.length && again.length <= index
-    return valid ? [{ category, cards, index, again }] : []
+    if (!valid) return []
+    // Tekrar turunda eksik kartlar zaten bilinenlerdir; onlar geri gelmez.
+    const added = category.cards.filter((card) => !cards.includes(card) && !known.has(card.id))
+    return [{ category, cards: [...cards.slice(0, index), ...added, ...cards.slice(index)], index, again }]
   })
 }
 export const saveDecks = (decks: OpenDeck[]) => {

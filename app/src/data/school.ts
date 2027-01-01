@@ -1,4 +1,5 @@
 import { categories, type Card, type Category } from './cards.ts'
+import { grade5 } from './grade5.ts'
 import { situations } from './phrases.ts'
 
 /** Gramer konusu: iki örnek, tek cümlelik kural ve sıralanacak cümleler. */
@@ -30,6 +31,8 @@ export interface Theme {
   no: number
   name: string
   title: string
+  /** Temada neler var: "Yemekler, restoran, tarifler" */
+  about: string
   wordCount: number
   /** Hazırlanmış temalarda dolu gelir. */
   content?: {
@@ -40,66 +43,20 @@ export interface Theme {
   }
 }
 
+/** Bir temanın yazıldığı hâli: kelimeler kart id'leri, kalıplar phrases.ts'teki durumun id'si. */
+export interface ThemeSource extends Pick<NonNullable<Theme['content']>, 'grammar' | 'exam'> {
+  title: string
+  about: string
+  words: string
+  talk: string
+}
+
 const pool = new Map(categories.flatMap((c) => c.cards).map((card) => [card.id, card]))
 const pick = (ids: string): Card[] => ids.split(' ').map((id) => {
   const card = pool.get(id)
   if (!card) throw new Error(`Havuzda böyle bir kelime yok: ${id}`)
   return card
 })
-
-const nature: Theme['content'] = {
-  words: {
-    id: 'okul/5/7/kelimeler', name: 'Doğa', color: 'green', icon: 'national-park',
-    cards: pick('lion tiger bear wolf giraffe monkey elephant zebra penguin parrot snake crocodile gorilla leopard whale eagle shark seal seagull bird insect reptile mammal tail tusk paw wing farm field forest jungle river coast savanna ocean sky national-park attack move hunt run survive talk fly climb swing wild huge enormous furry quiet scary quick strong dangerous fast slow'),
-  },
-  talk: { ...situations.find((s) => s.id === 'hayvan-sohbeti')!, id: 'okul/5/7/kaliplar' },
-  grammar: [
-    {
-      name: 'can / can’t',
-      examples: [['Penguins *can* swim.', 'Penguenler yüzebilir.'], ['Penguins *can’t* fly.', 'Penguenler uçamaz.']],
-      rule: 'can “yapabilir”, can’t “yapamaz” demek. Arkasından fiil yalın gelir: can swim.',
-      order: [['An eagle can see a mouse.', 'sees'], ['Elephants can’t climb trees.', 'don’t']],
-    },
-    {
-      name: 'must',
-      examples: [['We *must* protect the forest.', 'Ormanı korumalıyız.'], ['You *must* be quiet here.', 'Burada sessiz olmalısın.']],
-      rule: 'must “yapmak zorunda, yapmalı” demek. Arkasından yine yalın fiil gelir.',
-      order: [['We must keep the river clean.', 'keeps'], ['Visitors must stay on the path.', 'to']],
-    },
-    {
-      name: 'Where …?',
-      examples: [['*Where do* bears live?', 'Ayılar nerede yaşar?'], ['*Where can* we see seals?', 'Fokları nerede görebiliriz?']],
-      rule: 'Where “nerede” demek. Hemen ardından do, does ya da can, sonra kişi veya hayvan gelir.',
-      order: [['Where do zebras live?', 'does'], ['Where can I find a parrot?', 'do']],
-    },
-    {
-      name: 'bigger than / the biggest',
-      examples: [['A bear is *bigger than* a wolf.', 'Ayı kurttan daha büyüktür.'], ['The whale is *the biggest* animal.', 'Balina en büyük hayvandır.']],
-      rule: 'İki şeyi karşılaştırırken -er than, “en” derken the -est. Uzun sıfatlarda more … than ve the most.',
-      order: [['A giraffe is taller than a zebra.', 'more'], ['Sharks are more dangerous than seals.', 'most']],
-    },
-  ],
-  exam: {
-    title: 'Green Valley National Park',
-    text: [
-      'Welcome to Green Valley National Park! Bears, wolves and eagles live here. You can see the bears near the river in the morning. The wolves are very quiet in the day, but you can hear them at night.',
-      'Visitors must stay on the path. You can take photos, but you can’t feed the animals. Our food is bad for them.',
-    ],
-    questions: [
-      { skill: 'Okuma', points: 15, ask: 'Where can you see the bears in the morning?', needs: [/river/i], sample: 'You can see them near the river.' },
-      { skill: 'Okuma', points: 15, ask: 'Why can’t visitors feed the animals?', needs: [/bad|not good|isn.?t good|unhealthy/i], sample: 'Because our food is bad for them.' },
-      { skill: 'Kelime', points: 15, ask: 'It is black and white. It can swim, but it can’t fly. It lives in cold places. What is it?', needs: [/penguin/i], sample: 'It is a penguin.' },
-      { skill: 'Gramer', points: 15, ask: 'Look at the table. Compare the two animals. Use “faster than”.', table: [['Animal', 'Speed'], ['Giraffe', '55 km/h'], ['Elephant', '40 km/h']], needs: [/giraffes?\b.*\bfaster than\b.*elephant/i], sample: 'A giraffe is faster than an elephant.' },
-      { skill: 'Gramer', points: 15, ask: 'Write two rules for the park. Use “must” and “can’t”.', long: true, needs: [/\bmust\b/i, /\bcan.?t\b|\bcannot\b/i], sample: 'You must be quiet. You can’t swim in the river.' },
-      {
-        skill: 'Yazma', points: 25, long: true,
-        ask: 'Write 4–5 sentences about your favourite wild animal. What does it look like? Where does it live? What can it do?',
-        sample: 'My favourite wild animal is the tiger. It is big, strong and orange. It lives in the jungle. It can run fast and climb trees. It is stronger than a wolf.',
-        checklist: ['En az 4 cümle yazdım', 'Nasıl göründüğünü anlattım', 'Nerede yaşadığını yazdım', 'can kullandım', 'Büyük harf ve noktalara baktım'],
-      },
-    ],
-  },
-}
 
 const NAMES: Record<number, string> = {
   1: 'Okul', 2: 'Sınıf', 3: 'Ben', 4: 'Aile', 5: 'Mahalle ve şehir', 6: 'Dünya ve kültür', 7: 'Doğa', 8: 'Uzay ve gelecek',
@@ -127,14 +84,31 @@ export const THEME_ICONS: Record<number, string> = {
 }
 const COLORS: Category['color'][] = ['orange', 'blue', 'pink', 'yellow', 'slate', 'teal', 'green', 'purple']
 
-export const grades = Object.keys(COUNTS).map(Number)
-export const themes: Theme[] = grades.flatMap((grade) => COUNTS[grade]!.map(([no, wordCount]) => ({
-  grade, no, wordCount,
-  name: SPECIAL[`${grade}/${no}`] ?? NAMES[no]!,
-  title: grade === 5 && no === 7 ? 'Life in Nature' : '',
-  content: grade === 5 && no === 7 ? nature : undefined,
-})))
 export const themeColor = (no: number) => COLORS[no - 1]!
+
+export const grades = Object.keys(COUNTS).map(Number)
+const sources: Record<number, Record<number, ThemeSource>> = { 5: grade5 }
+
+function build(grade: number, no: number, wordCount: number): Theme {
+  const name = SPECIAL[`${grade}/${no}`] ?? NAMES[no]!
+  const source = sources[grade]?.[no]
+  if (!source) return { grade, no, name, wordCount, title: '', about: '' }
+  const at = `okul/${grade}/${no}`
+  const talk = situations.find((s) => s.id === source.talk)
+  if (!talk) throw new Error(`Böyle bir kalıp durumu yok: ${source.talk}`)
+  const cards = pick(source.words)
+  return {
+    grade, no, name, title: source.title, about: source.about, wordCount: cards.length,
+    content: {
+      words: { id: `${at}/kelimeler`, name, color: themeColor(no), icon: THEME_ICONS[no]!, cards },
+      talk: { ...talk, id: `${at}/kaliplar` },
+      grammar: source.grammar,
+      exam: source.exam,
+    },
+  }
+}
+export const themes: Theme[] = grades.flatMap((grade) => COUNTS[grade]!.map(([no, wordCount]) => build(grade, no, wordCount)))
+
 
 /** Kartla çalışılan bütün desteler; id aynı zamanda adrestir. */
 export const decks: Category[] = [

@@ -44,7 +44,7 @@ export function School({ grade, known }: { grade: number; known: Set<string> }) 
             const inside = (
               <>
                 <img src={iconUrl(THEME_ICONS[t.no]!)} alt="" />
-                <span><b>{t.name}</b><small>{t.wordCount} kelime</small></span>
+                <span><b>{t.name}</b><small>{t.about || `${t.wordCount} kelime`}</small></span>
                 <em>{t.content ? `${count(t.content.words.cards, known)}/${t.wordCount}` : 'Hazırlanacak'}</em>
               </>
             )
@@ -85,7 +85,7 @@ export function ThemePage({ theme, known, written }: { theme: Theme; known: Set<
         <Step href={`${at}/kelimeler`} icon={<CardsIcon />} name="Kelimeler" note={`${count(words.cards, known)}/${words.cards.length} tanıyorsun`} />
         <Step href={`${at}/yaz`} icon={<PenIcon />} name="Yazarak dene" note={`${count(words.cards, written)}/${words.cards.length} yazabiliyorsun`} />
         <Step href={`${at}/kaliplar`} icon={<ChatIcon />} name="Kalıplar" note={`${talk.cards.length} cümle iskeleti`} />
-        <Step href={`${at}/gramer`} icon={<PuzzleIcon />} name="Gramer" note={grammar.map((g) => g.name.split(' ')[0]).join(', ')} />
+        <Step href={`${at}/gramer`} icon={<PuzzleIcon />} name="Gramer" note={`${grammar.length} konu, örnekle ve deneyerek`} />
         <Step href={`${at}/yazili`} icon={<SheetIcon />} name="Yazılı provası" note={`${exam.questions.length} açık uçlu soru, 100 puan`} />
       </ol>
     </main>

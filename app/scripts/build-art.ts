@@ -3,7 +3,8 @@
 // "npm run dev" ve "npm run build" bunu kendiliğinden çalıştırır.
 import { createRequire } from 'node:module'
 import sharp from 'sharp'
-import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { artFile, artNames, categories } from '../src/data/cards.ts'
@@ -67,8 +68,17 @@ for (const category of [...categories, ...situations]) {
   }
 }
 
-rmSync(out, { recursive: true, force: true })
 mkdirSync(join(out, 'icons'), { recursive: true })
+/** Çizilmiş dosyaların kaynağının özeti; kaynağı ve boyutu değişmeyen çizim yeniden üretilmez. */
+const listFile = join(out, 'list.json')
+const before: Record<string, string> = existsSync(listFile) ? JSON.parse(readFileSync(listFile, 'utf8')) : {}
+const after: Record<string, string> = {}
+
+async function save(file: string, svg: string, size: number, quality: number) {
+  after[file] = createHash('sha256').update(`${size} ${quality} ${svg}`).digest('hex').slice(0, 16)
+  if (before[file] === after[file] && existsSync(join(out, file))) return
+  await draw(svg, size).webp({ quality }).toFile(join(out, file))
+}
 
 function draw(svg: string, size: number) {
   const width = Number(/<svg[^>]*?\swidth="([\d.]+)"/.exec(svg)?.[1] ?? /viewBox="\S+ \S+ ([\d.]+)/.exec(svg)?.[1])
@@ -83,9 +93,14 @@ await Promise.all([...names].map(async (name) => {
     problems.push(`Çizim bulunamadı: ${name}`)
     return
   }
-  await draw(svg, CARD_SIZE).webp({ quality: 86 }).toFile(join(out, artFile(name)))
-  if (icons.has(name)) await draw(svg, ICON_SIZE).webp({ quality: 88 }).toFile(join(out, 'icons', artFile(name)))
+  await save(artFile(name), svg, CARD_SIZE, 86)
+  if (icons.has(name)) await save(`icons/${artFile(name)}`, svg, ICON_SIZE, 88)
 }))
+for (const file of readdirSync(out, { recursive: true, encoding: 'utf8' })) {
+  const path = file.replaceAll('\\', '/')
+  if (path.endsWith('.webp') && !after[path]) rmSync(join(out, file))
+}
+writeFileSync(listFile, JSON.stringify(after))
 const logo = svgFor('lion')
 if (logo) await draw(logo, 180).png().toFile(join(root, 'public', 'icon.png'))
 

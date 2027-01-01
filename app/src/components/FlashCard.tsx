@@ -29,17 +29,14 @@ function Face({ card, lang, side, hidden, slot, onSlot }: FaceProps) {
   const word = lang === 'en' ? card.en : card.tr
   const longest = Math.max(...word.split(' ').map((part) => part.length))
   const current = card.slots?.[slot]
+  const art = current?.art ?? card.art
   return (
-    <div className={`face ${side}${current ? ' phrase' : ''}`} aria-hidden={hidden} inert={hidden}>
+    <div className={`face ${side}${current ? ' phrase' : art ? '' : ' plain'}`} aria-hidden={hidden} inert={hidden}>
       {/* Ön yüz Türkçeyse ses cevabı söylerdi; düğme kart dönünce çıkar. */}
       {(side === 'back' || lang === 'en') && (
         <button className="speak" aria-label={`${card.en} dinle`} {...stop} onClick={() => speak(card, slot)}><SpeakerIcon /></button>
       )}
-      <div className="window">
-        {current ? <CardArt art={current.art} /> : card.art ? <CardArt art={card.art} />
-          // Çizimi olmayan kelime ön yüzde cümlesiyle durur.
-          : side === 'front' && <p className="text-art" lang={lang}>{lang === 'en' ? <Example card={card} /> : card.ex![1]}</p>}
-      </div>
+      {art && <div className="window"><CardArt art={art} /></div>}
       {current ? (
         <>
           <p className="sentence" lang={lang}>
@@ -54,6 +51,8 @@ function Face({ card, lang, side, hidden, slot, onSlot }: FaceProps) {
       ) : (
         <span className={word.includes(' ') ? 'word two-lines' : 'word'} lang={lang} style={{ '--len': longest } as CSSProperties}>{word}</span>
       )}
+      {/* Çizimi olmayan kelime ortada, cümlesiyle birlikte durur. */}
+      {side === 'front' && !art && <p className="text-art" lang={lang}>{lang === 'en' ? <Example card={card} /> : card.ex![1]}</p>}
       {side === 'back' && card.ex && (
         <button className="example" {...stop} onClick={() => speakExample(card)} aria-label={`Cümleyi dinle: ${card.ex[0]}`}>
           <SpeakerIcon /><span><span lang="en"><Example card={card} /></span><small>{card.ex[1]}</small></span>

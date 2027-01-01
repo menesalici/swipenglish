@@ -6,7 +6,8 @@ import { CardArt } from './CardArt'
 import { BackIcon } from './icons'
 
 const ROUND = 8
-const clean = (text: string) => text.trim().toLowerCase().replace(/\s+/g, ' ')
+/** Büyük harf, nokta, kesme işaretinin türü ve baştaki a/an/the/to cevabı yanlış yapmaz. */
+const clean = (text: string) => text.toLowerCase().replace(/[’‘`]/g, "'").replace(/[.,!?]/g, '').replace(/[\s-]+/g, ' ').trim().replace(/^(a|an|the|to) (?=.)/, '')
 
 /** Türkçesini ve resmini görüp İngilizcesini yazma. Önce tanınan ama henüz yazılamayan kelimeler gelir. */
 export function Write({ cards, known, written, back, onWritten }: {
@@ -72,7 +73,7 @@ export function Write({ cards, known, written, back, onWritten }: {
           <input
             id="answer" ref={input} className={result ?? ''} value={text} readOnly={result !== null} lang="en"
             autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false}
-            placeholder={card.en.split('').map((c, i) => (c === ' ' ? ' ' : i < hints ? c.toLowerCase() : '_')).join(' ')}
+            placeholder={card.en.split('').map((c, i) => (/[ ’-]/.test(c) ? c : i < hints ? c.toLowerCase() : '_')).join(card.en.length > 14 ? '' : ' ')}
             onChange={(e) => setText(e.target.value)}
           />
           <p className="verdict" role="status">
