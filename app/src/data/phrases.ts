@@ -61,9 +61,9 @@ export const situations: Category[] = [
     id: 'tanisma', name: 'Tanışırken', color: 'purple', icon: 'waving-hand',
     cards: [
       phrase('p-im-from', 'purple',
-        ['I’m from [Türkiye].', '[Türkiyeliyim].', 'circle-flags:tr'],
-        ['I’m from [Italy].', '[İtalyanım].', 'circle-flags:it'],
-        ['I’m from [Spain].', '[İspanyolum].', 'circle-flags:es']),
+        ['I’m from [Türkiye].', '[Türkiye’denim].', 'circle-flags:tr'],
+        ['I’m from [Italy].', '[İtalya’danım].', 'circle-flags:it'],
+        ['I’m from [Spain].', '[İspanya’danım].', 'circle-flags:es']),
       phrase('p-what-about-you', 'pink',
         ['I like [music]. What about you?', '[Müziği] severim. Ya sen?', 'headphone'],
         ['I like [animals]. What about you?', '[Hayvanları] severim. Ya sen?', 'dog'],
