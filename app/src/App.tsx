@@ -92,9 +92,9 @@ export function App() {
         />
       )
     }
-    if (step === 'gramer') return <Grammar topics={theme.content.grammar} back={themeHref} next={theme.content.reading ? 'okuma' : 'yazili'} />
-    if (step === 'okuma' && theme.content.reading) return <Reading reading={theme.content.reading} back={themeHref} />
-    if (step === 'yazili') return <Exam exam={theme.content.exam} back={themeHref} />
+    if (step === 'gramer') return <Grammar key={route} topics={theme.content.grammar} back={themeHref} next={theme.content.reading ? 'okuma' : 'yazili'} />
+    if (step === 'okuma' && theme.content.reading) return <Reading key={route} reading={theme.content.reading} back={themeHref} />
+    if (step === 'yazili') return <Exam key={route} exam={theme.content.exam} back={themeHref} />
     return <ThemePage theme={theme} known={known} written={written} />
   }
 

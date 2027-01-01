@@ -8,7 +8,30 @@ export const grade5: Record<number, ThemeSource> = {
   1: {
     title: 'School Life',
     about: 'Okul, kulüpler, ülkeler',
-    words: 'department gate noise uniform lab sports-field secretary coach assistant shouting conference-hall canteen library notice-board administration-department fight drama-club maths-club technology-club environment-club art-club music-club sports-club chess-club science-club film-club ballet-club folk-dance-club organise solve arrange turkiye azerbaijan kazakhstan kyrgyzstan uzbekistan turkmenistan northern-cyprus usa uk canada australia france italy spain argentina brazil china japan mexico russia south-korea country greece scotland thailand headmaster rule obey respect protect law safe school-club science-lab national-day art-exhibition fountain high-heels chew-gum species utterance',
+    words: [
+      {
+        name: 'İnsanlar, yerler ve kurallar', color: 'orange',
+        parts: [
+          { id: 'insanlar-yerler', name: 'İnsanlar ve yerler', icon: 'school', words: 'headmaster secretary coach assistant department administration-department gate library canteen lab science-lab conference-hall sports-field notice-board fountain' },
+          { id: 'kurallar', name: 'Okul kuralları', icon: 'loudspeaker', words: 'rule law obey respect protect safe uniform high-heels noise shouting fight chew-gum' },
+        ],
+      },
+      {
+        name: 'Okul kulüpleri', color: 'purple',
+        parts: [
+          { id: 'kulupler', name: 'Kulüpler', icon: 'paintbrush', words: 'school-club art-club music-club drama-club film-club ballet-club folk-dance-club sports-club chess-club maths-club science-club technology-club environment-club' },
+          { id: 'etkinlikler', name: 'Kulüpte ve törende', icon: 'framed-picture', words: 'organise arrange solve national-day art-exhibition species utterance' },
+        ],
+      },
+      {
+        name: 'Ülkeler', color: 'teal',
+        parts: [
+          { id: 'turk-dunyasi', name: 'Türk dünyası', icon: 'circle-flags:tr', words: 'country turkiye azerbaijan kazakhstan kyrgyzstan uzbekistan turkmenistan northern-cyprus' },
+          { id: 'avrupa', name: 'Avrupa', icon: 'circle-flags:it', words: 'uk scotland france italy spain greece russia' },
+          { id: 'uzak-ulkeler', name: 'Amerika, Asya, Avustralya', icon: 'circle-flags:jp', words: 'usa canada mexico brazil argentina china japan south-korea thailand australia' },
+        ],
+      },
+    ],
     talk: 'okulda',
     grammar: [
       {
@@ -36,6 +59,22 @@ export const grade5: Record<number, ThemeSource> = {
         order: [['There is an assistant at the gate.', 'a'], ['He is a student at this school.', 'an']],
       },
     ],
+    reading: {
+      title: 'The Quiet Club',
+      text: [
+        'Ozan is a student at Green Hill School. His school has got twelve clubs, but Ozan isn’t in a club. He doesn’t like singing and he doesn’t like playing football. He likes reading in quiet places.',
+        'One day he talks to the headmaster. “I want to organise a new club,” he says. “It is the Quiet Club!” The headmaster smiles. “That is a great idea, Ozan.”',
+        'Now the Quiet Club meets in the library every Tuesday. Marta is from Spain and Timur is from Kazakhstan. The club has got three rules. You mustn’t shout, you can’t use your phone and you always bring a book!',
+      ],
+      items: [
+        { say: 'Ozan likes reading in quiet places.', proof: 'He likes reading in quiet places.' },
+        { say: 'Ozan likes playing football.', proof: 'he doesn’t like playing football.', fix: { sample: 'Ozan doesn’t like playing football.', needs: /does(n.?t| not) like|likes reading/i } },
+        { say: 'The Quiet Club meets in the canteen.', proof: 'Now the Quiet Club meets in the library every Tuesday.', fix: { sample: 'The Quiet Club meets in the library.', needs: /library/i } },
+        { say: 'Timur is from Kazakhstan.', proof: 'Marta is from Spain and Timur is from Kazakhstan.' },
+        { say: 'The club has got three rules.', proof: 'The club has got three rules.' },
+        { say: 'You can shout in the club.', proof: 'You mustn’t shout', fix: { sample: 'You mustn’t shout in the club.', needs: /(mustn.?t|can.?t|must not|cannot) shout/i } },
+      ],
+    },
     exam: {
       title: 'Blue Lake School',
       text: [
@@ -60,7 +99,36 @@ export const grade5: Record<number, ThemeSource> = {
   2: {
     title: 'Classroom Life',
     about: 'Sınıf, dersler, günler, saat',
-    words: 'rubbish attention running careful shout smile raise-a-hand follow borrow lend tidy leave forget bring hang hold-on quietly loudly carefully slowly maths turkish science social-studies foreign-language english religion-and-morals art music pe it drama timetable day week weekday weekend morning afternoon noon break lunch double-lessons start finish rubbish-bin board poster seat bookshelf rubber dictionary board-marker pencil-case material sheet notebook desk monday tuesday wednesday thursday friday saturday sunday half-past past-time oclock quarter minute crayon glue scissors ruler school-bag smart-board elective-lesson teamwork wrestling horseback-riding horseback-javelin',
+    words: [
+      {
+        name: 'Sınıf kuralları', color: 'orange',
+        parts: [
+          { id: 'kurallar', name: 'Kurallar', icon: 'person-raising-hand', words: 'attention raise-a-hand follow careful carefully quietly slowly loudly shout running rubbish smile' },
+          { id: 'sinifta', name: 'Sınıfta yaptıklarımız', icon: 'handshake', words: 'bring forget borrow lend tidy hang leave hold-on teamwork' },
+        ],
+      },
+      {
+        name: 'Dersler', color: 'purple',
+        parts: [
+          { id: 'dersler', name: 'Dersler', icon: 'abacus', words: 'maths science turkish english foreign-language social-studies religion-and-morals it' },
+          { id: 'sanat-spor', name: 'Sanat, spor, seçmeli', icon: 'artist-palette', words: 'art music drama pe elective-lesson wrestling horseback-riding horseback-javelin' },
+        ],
+      },
+      {
+        name: 'Günler ve saat', color: 'teal',
+        parts: [
+          { id: 'gunler', name: 'Günler', icon: 'calendar', words: 'day week monday tuesday wednesday thursday friday weekday saturday sunday weekend' },
+          { id: 'saat', name: 'Saat ve ders programı', icon: 'four-oclock', words: 'timetable morning noon afternoon oclock quarter half-past past-time minute start finish break lunch double-lessons' },
+        ],
+      },
+      {
+        name: 'Sınıf eşyaları', color: 'yellow',
+        parts: [
+          { id: 'siniftaki-esyalar', name: 'Sınıftaki eşyalar', icon: 'seat', words: 'board smart-board desk seat bookshelf poster rubbish-bin' },
+          { id: 'cantamda', name: 'Çantamda neler var?', icon: 'backpack', words: 'school-bag pencil-case notebook dictionary sheet rubber ruler crayon glue scissors board-marker material' },
+        ],
+      },
+    ],
     talk: 'sinifta',
     grammar: [
       {
@@ -88,6 +156,22 @@ export const grade5: Record<number, ThemeSource> = {
         order: [['We have English every Tuesday.', 'has'], ['They don’t have lessons at weekends.', 'doesn’t']],
       },
     ],
+    reading: {
+      title: 'The Wrong Lesson',
+      text: [
+        'It is Monday morning and the first lesson is Maths. It starts at half past eight. Mert has a new timetable on his desk. He looks at it and smiles. “Great! I have Art now,” he says.',
+        'He goes to the art room. There are crayons, scissors and big sheets of paper on the tables, but there are no students. Mert waits for ten minutes. Then his friend Ela opens the door. “Mert! The teacher wants you in the Maths lesson!” she says.',
+        'Mert looks at his timetable again. It is for Tuesday! He can’t run in the corridor, so he walks to the classroom. “I’m sorry,” he says quietly. The teacher smiles and gives him a board marker. “Write this on the board, please: Today is Monday!”',
+      ],
+      items: [
+        { say: 'The first lesson on Monday is Art.', proof: 'It is Monday morning and the first lesson is Maths.', fix: { sample: 'The first lesson on Monday is Maths.', needs: /maths/i } },
+        { say: 'The lesson starts at half past eight.', proof: 'It starts at half past eight.' },
+        { say: 'There are scissors in the art room.', proof: 'There are crayons, scissors and big sheets of paper on the tables' },
+        { say: 'Mert waits for an hour.', proof: 'Mert waits for ten minutes.', fix: { sample: 'Mert waits for ten minutes.', needs: /\b(ten|10) minutes/i } },
+        { say: 'Ela opens the door.', proof: 'Then his friend Ela opens the door.' },
+        { say: 'Mert runs to the classroom.', proof: 'he walks to the classroom.', fix: { sample: 'Mert walks to the classroom.', needs: /walks/i } },
+      ],
+    },
     exam: {
       title: 'A Day in Class 5/B',
       text: [
@@ -206,7 +290,24 @@ export const grade5: Record<number, ThemeSource> = {
   4: {
     title: 'Family Life',
     about: 'Ailece yapılanlar, hobiler',
-    words: 'couple role task focus resting tidying pet-care organisation brush take-care organise everyday specific hers his mine yours board-game beach barbecue bicycle camera festival guitar hobby holiday member museum photograph photo tent party computer-game forest scooter piano cooking camping cycling dancing fishing playing-golf swimming playing-football have-a-picnic relax join active usual breakfast flower job diary newspaper art-museum get-on-well unusual',
+    words: [
+      {
+        name: 'Ailenin günlük işleri', color: 'orange',
+        parts: [
+          { id: 'aile', name: 'Aile ve görevler', icon: 'house-with-garden', words: 'member couple job role task organise organisation focus tidying pet-care take-care get-on-well' },
+          { id: 'evde', name: 'Evde bir gün', icon: 'cooking', words: 'breakfast brush newspaper flower diary resting relax' },
+          { id: 'kimin', name: 'Kimin? Nasıl?', icon: 'backpack', words: 'mine yours his hers usual unusual everyday specific active' },
+        ],
+      },
+      {
+        name: 'Ailece hobiler', color: 'green',
+        parts: [
+          { id: 'hobiler', name: 'Hobiler', icon: 'person-biking', words: 'hobby cooking dancing swimming cycling fishing camping playing-football playing-golf join' },
+          { id: 'hobi-esyalari', name: 'Hobi eşyaları', icon: 'guitar', words: 'board-game computer-game bicycle scooter guitar piano camera photo photograph tent' },
+          { id: 'birlikte', name: 'Birlikte gidilen yerler', icon: 'basket', words: 'holiday beach forest have-a-picnic barbecue party festival museum art-museum' },
+        ],
+      },
+    ],
     talk: 'ailece',
     grammar: [
       {
@@ -234,6 +335,22 @@ export const grade5: Record<number, ThemeSource> = {
         order: [['The blue tent is mine.', 'my'], ['The red scooter is yours.', 'your']],
       },
     ],
+    reading: {
+      title: 'Who Is Playing the Piano?',
+      text: [
+        'It is Saturday evening. The Kaya family usually plays board games at this time, but today they are doing different things. Mum is reading the newspaper. Dad is cooking soup. Ece is writing in her diary.',
+        'Then they hear music. Someone is playing the piano in the living room! “It’s Grandpa, isn’t it?” asks Ece. “No, he is sleeping,” says Dad. “And Grandma is taking photos in the garden.”',
+        'They open the door slowly. Minnoş, the cat, is walking on the piano! Everyone is laughing now. Ece takes her camera. “The piano isn’t ours, it’s hers,” she says. “She has got a new hobby!”',
+      ],
+      items: [
+        { say: 'The family usually plays board games on Saturday evening.', proof: 'The Kaya family usually plays board games at this time' },
+        { say: 'Dad is reading the newspaper.', proof: 'Dad is cooking soup.', fix: { sample: 'Dad is cooking soup.', needs: /cooking|mum is reading/i } },
+        { say: 'Ece is writing in her diary.', proof: 'Ece is writing in her diary.' },
+        { say: 'Grandpa is playing the piano.', proof: '“No, he is sleeping,” says Dad.', fix: { sample: 'Grandpa is sleeping.', needs: /sleeping|cat|minno/i } },
+        { say: 'Grandma is taking photos at the beach.', proof: '“And Grandma is taking photos in the garden.”', fix: { sample: 'Grandma is taking photos in the garden.', needs: /garden/i } },
+        { say: 'The cat is walking on the piano.', proof: 'Minnoş, the cat, is walking on the piano!' },
+      ],
+    },
     exam: {
       title: 'A Strange Sunday',
       text: [
@@ -258,7 +375,27 @@ export const grade5: Record<number, ThemeSource> = {
   5: {
     title: 'Life in the Neighbourhood & City',
     about: 'Şehirdeki yerler, evin bölümleri',
-    words: 'corner square gym coast street-fair hall sports-centre art-gallery shop castle tower site museum mosque town cycle fish-verb jump guide joke experience attend social ancient close famous crowded quiet modern traditional peaceful brand-new local best easily take-a-tour attend-an-event take-a-photograph hire flat kitchen bathroom bedroom sitting-room dining-room toilet garden garage balcony terrace corridor floor lift roof bookcase sofa armchair bed cupboard fridge oven lamp knife spoon fork plate wardrobe dishwasher shelf ground repair wide wooden metal plastic bright light comfortable bottom top glass steel handmade inside outside neighbourhood playground cinema skyscraper caravan double-decker-bus location information furniture table chair pillow expensive',
+    words: [
+      {
+        name: 'Mahalle ve şehir', color: 'blue',
+        parts: [
+          { id: 'mahalle', name: 'Mahallemiz', icon: 'houses', words: 'neighbourhood town corner shop playground gym sports-centre double-decker-bus site location information' },
+          { id: 'gezilecek-yerler', name: 'Gezilecek yerler', icon: 'castle', words: 'square castle tower mosque museum art-gallery cinema street-fair skyscraper coast' },
+          { id: 'nasil-bir-yer', name: 'Nasıl bir yer?', icon: 'glowing-star', words: 'crowded quiet peaceful modern traditional ancient brand-new famous local social close expensive best' },
+          { id: 'sehirde', name: 'Şehirde neler yapılır?', icon: 'camera-with-flash', words: 'cycle fish-verb jump joke hire guide experience attend attend-an-event take-a-tour take-a-photograph easily' },
+        ],
+      },
+      {
+        name: 'Evler', color: 'yellow',
+        parts: [
+          { id: 'odalar', name: 'Evler ve odalar', icon: 'office-building', words: 'flat caravan floor hall corridor sitting-room dining-room kitchen bedroom bathroom toilet' },
+          { id: 'ici-disi', name: 'Evin içi dışı', icon: 'house-with-garden', words: 'inside outside garden balcony terrace garage lift roof ground top bottom' },
+          { id: 'mobilya', name: 'Mobilyalar', icon: 'couch-and-lamp', words: 'furniture table chair sofa armchair bed pillow lamp wardrobe cupboard bookcase shelf' },
+          { id: 'mutfak', name: 'Mutfakta', icon: 'fork-and-knife', words: 'fridge oven dishwasher plate knife fork spoon' },
+          { id: 'neyden', name: 'Neyden yapılmış, nasıl?', icon: 'wood', words: 'wooden metal steel plastic glass handmade wide bright light comfortable repair' },
+        ],
+      },
+    ],
     talk: 'mahallede',
     grammar: [
       {
@@ -286,6 +423,22 @@ export const grade5: Record<number, ThemeSource> = {
         order: [['My uncle fishes here every Sunday.', 'fish'], ['She doesn’t like crowded places.', 'likes']],
       },
     ],
+    reading: {
+      title: 'Two Homes',
+      text: [
+        'Emir and İrem are cousins, but their homes are very different. Emir’s home is a flat in a skyscraper. There is a lift, a gym and a cinema in the building. The flat is modern and bright, but the street is always crowded.',
+        'İrem’s home is a caravan near the forest! It is smaller than Emir’s flat, but it is very comfortable. There are two beds, a table, a small fridge and a cupboard in it. İrem cycles to the town every morning.',
+        'In summer, the cousins change homes for a week. İrem sleeps in the skyscraper and Emir sleeps in the caravan. “The caravan is more peaceful than my flat,” says Emir. “But where is the lift?”',
+      ],
+      items: [
+        { say: 'Emir’s home is a flat.', proof: 'Emir’s home is a flat in a skyscraper.' },
+        { say: 'There is a museum in Emir’s building.', proof: 'There is a lift, a gym and a cinema in the building.', fix: { sample: 'There is a cinema in Emir’s building.', needs: /\b(cinema|gym|lift)\b/i } },
+        { say: 'The caravan is bigger than the flat.', proof: 'It is smaller than Emir’s flat', fix: { sample: 'The caravan is smaller than the flat.', needs: /smaller than|flat is bigger/i } },
+        { say: 'There are two beds in the caravan.', proof: 'There are two beds, a table, a small fridge and a cupboard in it.' },
+        { say: 'İrem goes to the town by bus.', proof: 'İrem cycles to the town every morning.', fix: { sample: 'İrem cycles to the town.', needs: /cycles|by (bike|bicycle)/i } },
+        { say: 'The caravan is more peaceful than the flat.', proof: '“The caravan is more peaceful than my flat,” says Emir.' },
+      ],
+    },
     exam: {
       title: 'Our New Flat',
       text: [
@@ -310,7 +463,32 @@ export const grade5: Record<number, ThemeSource> = {
   6: {
     title: 'Life in the World',
     about: 'Yemekler, restoran, tarifler',
-    words: 'dairy nuts beef beans sweet biscuit jam oil lemon top bottom bit amount soup salad spices sugar butter salt pasta flour bread tuna tart garlic meat plate recipe boil cut wash dry heat taste contain need mash prepare slice cook fresh home-made boiled healthy light sweet-taste fatty special carefully slowly quickly put-on-weight lose-weight at-the-top-of sauce tip bowl chef dessert drink order service side tasting quality meal main-dish starter order-verb serve book-verb pay smell recommend reserve empty tasty delicious book-a-table pay-in-cash waiter customer reservation dish cuisine ingredient pepper corn mashed-potato fruit-juice soda-water pancake croissant pie cinnamon baking-powder dough grilled stir teaspoon tablespoon',
+    words: [
+      {
+        name: 'Yiyecekler', color: 'green',
+        parts: [
+          { id: 'temel', name: 'Temel yiyecekler', icon: 'bread', words: 'bread pasta flour sugar salt oil butter dairy meat beef tuna beans corn nuts' },
+          { id: 'malzemeler', name: 'Tatlandıranlar', icon: 'garlic', words: 'ingredient lemon garlic pepper spices cinnamon sauce dough baking-powder' },
+          { id: 'tatli-icecek', name: 'Tatlılar ve içecekler', icon: 'pancakes', words: 'dessert sweet biscuit jam tart pie pancake croissant drink fruit-juice soda-water' },
+          { id: 'nasil-yemek', name: 'Nasıl bir yemek?', icon: 'star-struck', words: 'fresh healthy tasty delicious special home-made boiled grilled sweet-taste light fatty put-on-weight lose-weight' },
+        ],
+      },
+      {
+        name: 'Tarifler', color: 'orange',
+        parts: [
+          { id: 'pisirme', name: 'Yemek yapma', icon: 'cooking', words: 'recipe need contain prepare wash cut slice mash stir heat boil cook dry taste' },
+          { id: 'olcu', name: 'Ne kadar, nasıl?', icon: 'spoon', words: 'amount bit teaspoon tablespoon top bottom side at-the-top-of carefully slowly quickly' },
+        ],
+      },
+      {
+        name: 'Restoranda sipariş', color: 'pink',
+        parts: [
+          { id: 'menu', name: 'Menüde', icon: 'pot-of-food', words: 'meal dish starter soup salad main-dish mashed-potato plate bowl cuisine' },
+          { id: 'restoranda', name: 'Restoranda', icon: 'cook', words: 'chef waiter customer reservation order service quality tasting empty tip' },
+          { id: 'siparis', name: 'Sipariş ve ödeme', icon: 'credit-card', words: 'book-verb reserve book-a-table order-verb recommend serve smell pay pay-in-cash' },
+        ],
+      },
+    ],
     talk: 'restoranda',
     grammar: [
       {
@@ -338,6 +516,22 @@ export const grade5: Record<number, ThemeSource> = {
         order: [['We need some fresh vegetables.', 'any'], ['There aren’t any nuts in this cake.', 'some']],
       },
     ],
+    reading: {
+      title: 'The Wrong Spoon',
+      text: [
+        'Today Bora is the chef. He wants to make pancakes for his family. “Can I use the oven, Mum?” he asks. “You don’t need the oven for pancakes,” says Mum. “Have you got all the ingredients?”',
+        'Bora reads the recipe. He has got some flour, two eggs and some milk. There isn’t any sugar, so he puts some jam in the bowl. The recipe says: “Add a teaspoon of salt.” Bora takes a tablespoon and adds the salt! Then he cooks the pancakes slowly.',
+        'The pancakes look delicious. Dad tastes one and then he drinks three glasses of water. “How much salt is there in this pancake?” he asks. Bora looks at his spoon and laughs. “Would you like some fruit juice, Dad?”',
+      ],
+      items: [
+        { say: 'Bora wants to make a pie.', proof: 'He wants to make pancakes for his family.', fix: { sample: 'Bora wants to make pancakes.', needs: /pancake/i } },
+        { say: 'Bora has got two eggs.', proof: 'He has got some flour, two eggs and some milk.' },
+        { say: 'There isn’t any sugar.', proof: 'There isn’t any sugar' },
+        { say: 'The recipe needs a tablespoon of salt.', proof: '“Add a teaspoon of salt.”', fix: { sample: 'The recipe needs a teaspoon of salt.', needs: /teaspoon/i } },
+        { say: 'Bora cooks the pancakes quickly.', proof: 'Then he cooks the pancakes slowly.', fix: { sample: 'Bora cooks the pancakes slowly.', needs: /slowly/i } },
+        { say: 'Dad drinks three glasses of water.', proof: 'Dad tastes one and then he drinks three glasses of water.' },
+      ],
+    },
     exam: {
       title: 'The Green Spoon',
       text: [
@@ -362,7 +556,29 @@ export const grade5: Record<number, ThemeSource> = {
   7: {
     title: 'Life in Nature',
     about: 'Hayvanlar ve yaşadıkları yerler',
-    words: 'lion tiger bear wolf giraffe monkey elephant zebra penguin parrot snake crocodile gorilla leopard whale eagle shark seal seagull bird insect reptile mammal tail tusk paw wing farm field forest jungle river coast savanna ocean sky national-park attack move hunt run survive talk fly climb swing wild huge enormous furry quiet scary quick strong dangerous fast slow bee cheetah feather flipper grass mountain habitat weak curiosity communicate interact',
+    words: [
+      {
+        name: 'Hayvanlar', color: 'orange',
+        parts: [
+          { id: 'vahsi', name: 'Vahşi hayvanlar', icon: 'lion', words: 'lion tiger leopard cheetah bear wolf elephant giraffe zebra monkey gorilla' },
+          { id: 'turler', name: 'Diğer hayvanlar', icon: 'parrot', words: 'bird eagle parrot penguin seagull whale shark seal mammal snake crocodile reptile insect bee' },
+          { id: 'vucut', name: 'Hayvanın vücudu', icon: 'paw-prints', words: 'tail paw wing feather tusk flipper furry' },
+        ],
+      },
+      {
+        name: 'Hayvanların özellikleri', color: 'blue',
+        parts: [
+          { id: 'nasil', name: 'Nasıl bir hayvan?', icon: 'flexed-biceps', words: 'wild huge enormous strong weak fast quick slow quiet scary dangerous' },
+          { id: 'ne-yapar', name: 'Hayvanlar ne yapar?', icon: 'dove', words: 'move run fly climb swing talk hunt attack survive communicate interact curiosity' },
+        ],
+      },
+      {
+        name: 'Yaşam alanları', color: 'green',
+        parts: [
+          { id: 'yerler', name: 'Yaşadıkları yerler', icon: 'deciduous-tree', words: 'habitat national-park forest jungle savanna grass mountain river coast ocean sky farm field' },
+        ],
+      },
+    ],
     talk: 'hayvan-sohbeti',
     grammar: [
       {
@@ -390,6 +606,22 @@ export const grade5: Record<number, ThemeSource> = {
         order: [['A giraffe is taller than a zebra.', 'more'], ['Sharks are more dangerous than seals.', 'most']],
       },
     ],
+    reading: {
+      title: 'The Smallest Guide',
+      text: [
+        'A huge elephant, a fast cheetah and a small bee live in the savanna. The cheetah is the fastest animal there. The elephant is stronger than a lion. “We don’t need small animals,” they say.',
+        'One hot day, there is no water in the river. The cheetah can run fast, but it can’t find water. The elephant is strong, but it is very tired. The bee flies high in the sky. She can see a lake behind the mountain! “You must follow me,” she says.',
+        'The animals walk all night. In the morning they drink from the lake. “You are the smallest animal here,” says the elephant, “but you are the best guide!”',
+      ],
+      items: [
+        { say: 'The elephant is the fastest animal there.', proof: 'The cheetah is the fastest animal there.', fix: { sample: 'The cheetah is the fastest animal there.', needs: /cheetah is the fastest|elephant is strong/i } },
+        { say: 'There is no water in the river.', proof: 'there is no water in the river.' },
+        { say: 'The cheetah can find water.', proof: 'it can’t find water.', fix: { sample: 'The cheetah can’t find water.', needs: /(can.?t|cannot|can not) find/i } },
+        { say: 'The lake is behind the forest.', proof: 'She can see a lake behind the mountain!', fix: { sample: 'The lake is behind the mountain.', needs: /mountain/i } },
+        { say: 'The animals walk all night.', proof: 'The animals walk all night.' },
+        { say: 'The bee is the smallest animal there.', proof: '“You are the smallest animal here,” says the elephant' },
+      ],
+    },
     exam: {
       title: 'Green Valley National Park',
       text: [
@@ -414,7 +646,30 @@ export const grade5: Record<number, ThemeSource> = {
   8: {
     title: 'Life in the Universe & Future',
     about: 'Yeryüzü, tatil ve planlar',
-    words: 'climate continent desert valley lake ocean rock season sky temperature sand-dune river coral-reef canyon island rise tourism holiday summer-holiday half-term-holiday pack recommend need explore visit fun peaceful historical magical amazing famous calm including opportunity tower tour journey trip sightseeing beach museum zoo amusement-park view bridge jolly seaside destination sandcastle seashell invite involve rest book-verb relax hill deer giant sightseeing-tour riding-a-camel scuba-diving snorkelling make-a-wish',
+    words: [
+      {
+        name: 'Yeryüzü', color: 'blue',
+        parts: [
+          { id: 'yer-sekilleri', name: 'Yer şekilleri', icon: 'desert', words: 'continent island desert sand-dune valley canyon hill rock lake river ocean coral-reef' },
+          { id: 'iklim', name: 'İklim ve doğa', icon: 'thermometer', words: 'climate season temperature sky rise deer giant' },
+        ],
+      },
+      {
+        name: 'Tatil', color: 'orange',
+        parts: [
+          { id: 'tatil', name: 'Tatil ve yolculuk', icon: 'beach-with-umbrella', words: 'holiday summer-holiday half-term-holiday trip journey tour sightseeing sightseeing-tour jolly destination tourism' },
+          { id: 'yerler', name: 'Gezilecek yerler', icon: 'ferris-wheel', words: 'beach seaside sandcastle seashell museum tower bridge zoo amusement-park view' },
+          { id: 'nasil', name: 'Nasıl bir yer?', icon: 'star-struck', words: 'amazing fun magical historical famous peaceful calm' },
+        ],
+      },
+      {
+        name: 'Tatil planı', color: 'green',
+        parts: [
+          { id: 'plan', name: 'Plan yaparken', icon: 'luggage', words: 'need recommend invite involve including opportunity book-verb pack' },
+          { id: 'yapilanlar', name: 'Tatilde yapılanlar', icon: 'diving-mask', words: 'visit explore rest relax riding-a-camel scuba-diving snorkelling make-a-wish' },
+        ],
+      },
+    ],
     talk: 'tatil',
     grammar: [
       {
@@ -442,6 +697,22 @@ export const grade5: Record<number, ThemeSource> = {
         order: [['Let’s visit the old bridge.', 'visiting'], ['You should take your sunglasses.', 'to']],
       },
     ],
+    reading: {
+      title: 'Grandpa’s Dream',
+      text: [
+        'The half-term holiday starts next week. Selin’s grandpa is seventy years old and he has got a dream. He wants to see the sea! He lives in a small village near a lake, and the coast is far from his home.',
+        'The family is making a plan now. They are going to travel to İzmir by train. They aren’t going to stay in a hotel, because Aunt Nur has got a house near the beach. Selin is going to build a giant sandcastle and her brother is going to collect seashells.',
+        '“What are you going to do at the seaside, Grandpa?” asks Selin. Grandpa is packing his bag. There is only one thing in it: his sunglasses. “I’m not going to rest,” he says. “I’m going to swim every day!”',
+      ],
+      items: [
+        { say: 'Grandpa lives near the sea.', proof: 'He lives in a small village near a lake', fix: { sample: 'Grandpa lives near a lake.', needs: /lake/i } },
+        { say: 'They are going to travel by plane.', proof: 'They are going to travel to İzmir by train.', fix: { sample: 'They are going to travel by train.', needs: /train/i } },
+        { say: 'Aunt Nur has got a house near the beach.', proof: 'Aunt Nur has got a house near the beach.' },
+        { say: 'Selin is going to build a sandcastle.', proof: 'Selin is going to build a giant sandcastle' },
+        { say: 'There is a book in Grandpa’s bag.', proof: 'There is only one thing in it: his sunglasses.', fix: { sample: 'There are sunglasses in Grandpa’s bag.', needs: /sunglasses/i } },
+        { say: 'Grandpa is going to swim every day.', proof: '“I’m going to swim every day!”' },
+      ],
+    },
     exam: {
       title: 'Our Holiday Plan',
       text: [
