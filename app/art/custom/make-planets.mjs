@@ -1,0 +1,14 @@
+// Gezegen çizimlerini üretir: node art/custom/make-planets.mjs
+import { writeFileSync } from 'node:fs'
+const here = new URL('.', import.meta.url)
+const planet = (name, light, base, dark, detail) => writeFileSync(new URL(`${name}.svg`, here),
+`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256"><defs><radialGradient id="g" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${light}"/><stop offset=".55" stop-color="${base}"/><stop offset="1" stop-color="${dark}"/></radialGradient><radialGradient id="s" cx=".35" cy=".3" r=".8"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#1a0a2a" stop-opacity=".38"/></radialGradient><clipPath id="c"><circle cx="32" cy="32" r="27"/></clipPath></defs><circle cx="32" cy="32" r="27" fill="url(#g)"/><g clip-path="url(#c)">${detail}</g><circle cx="32" cy="32" r="27" fill="url(#s)"/></svg>\n`)
+const crater = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity=".55"/><path d="M${x - r} ${y}a${r} ${r} 0 0 1 ${2 * r} 0" fill="#000" opacity=".12"/>`
+const band = (y, h, c, o = .7) => `<path d="M0 ${y}q16 ${h / 2} 32 0t32 0v${h}q-16 ${h / 2}-32 0t-32 0z" fill="${c}" opacity="${o}"/>`
+planet('mercury', '#e6dfd8', '#a99f97', '#6b625c', crater(22, 22, 6, '#857b73') + crater(42, 30, 4.5, '#857b73') + crater(28, 42, 7, '#857b73') + crater(46, 46, 3.5, '#857b73') + crater(36, 15, 2.5, '#857b73') + crater(14, 35, 3, '#857b73'))
+planet('venus', '#fff0c2', '#eec06a', '#b9762b', band(14, 5, '#fff3d0', .55) + band(26, 7, '#d9983f', .45) + band(40, 5, '#fff3d0', .45) + band(50, 5, '#c07f2e', .45))
+planet('mars', '#ffb08a', '#d9582f', '#8a2c17', '<path d="M8 30q10-8 20-3t16-3 16 4v8q-12 5-20 1t-16 3-16-2z" fill="#a63a1d" opacity=".6"/>' + crater(40, 18, 4, '#a63a1d') + crater(24, 46, 5, '#a63a1d') + '<path d="M20 5h24q2 5-5 6t-14-1-5-5z" fill="#fff" opacity=".9"/>')
+planet('jupiter', '#fbe3c4', '#e0ac78', '#99643c', band(10, 5, '#b9754a') + band(21, 6, '#fff1dc') + band(30, 6, '#a9623a') + band(42, 4, '#fff1dc') + band(50, 5, '#b9754a') + '<ellipse cx="42" cy="41" rx="8" ry="5" fill="#c9462b"/><ellipse cx="42" cy="41" rx="4.5" ry="2.6" fill="#e77a55"/>')
+planet('uranus', '#e2fffb', '#8fe0e0', '#4497a8', band(20, 5, '#fff', .3) + band(38, 6, '#5fc0c8', .35))
+planet('neptune', '#9cc4ff', '#3f6ee8', '#1d2f94', band(18, 4, '#9cc4ff', .5) + band(44, 5, '#2744b8', .6) + '<ellipse cx="26" cy="33" rx="7" ry="4" fill="#1d2f94" opacity=".8"/><path d="M36 26q8-3 14 0" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".8"/>')
+planet('pluto', '#fff1e2', '#d9b79a', '#8d6a56', '<path d="M24 30c-9-8-15 4-6 12 5 5 11 8 14 11 3-5 11-9 14-16 4-10-8-15-14-6-2-2-5-3-8-1z" fill="#fff6ea" opacity=".95"/>' + crater(42, 16, 4, '#a07c64') + crater(20, 18, 3, '#a07c64'))

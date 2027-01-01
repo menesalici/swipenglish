@@ -1,0 +1,4 @@
+node_modules/
+dist/
+# cards.ts içinden üretilir: npm run art
+public/art/
