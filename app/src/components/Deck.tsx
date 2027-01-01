@@ -10,6 +10,11 @@ import { BackIcon, CheckIcon, RepeatIcon } from './icons'
 const SWIPE_DISTANCE = 90
 const TAP_DISTANCE = 8
 const LEAVE_MS = 240
+/** Masada aynı anda duran kart sayısı. */
+const VISIBLE = 4
+/** Bekleyen kartın eğimi sırasına bağlıdır. İki sıra arkadaki kart aynı eğimde olduğu için
+ *  desteye alttan eklenen kart görünmez; deste yalnızca önden azalır. */
+const restTilt = (i: number) => (i % 2 ? -2.5 : 3.5)
 
 interface Props {
   category: Category
@@ -23,6 +28,7 @@ interface Props {
 export function Deck({ category, saved, direction, onMark, onKeep }: Props) {
   const [cards, setCards] = useState<Card[]>(saved?.cards ?? category.cards)
   const [index, setIndex] = useState(saved?.index ?? 0)
+  const [round, setRound] = useState(0)
   const [flipped, setFlipped] = useState(false)
   const [again, setAgain] = useState<Card[]>(saved?.again ?? [])
   const [drag, setDrag] = useState(0)
@@ -32,7 +38,6 @@ export function Deck({ category, saved, direction, onMark, onKeep }: Props) {
   const card = cards[index]
   // Türkçeden İngilizceye çalışırken ses, kart dönmeden cevabı ele vermesin.
   const canListen = direction === 'en-tr' || flipped
-  const next = cards[index + 1]
 
   const answer = useCallback((isKnown: boolean) => {
     if (!card || leaving) return
@@ -78,6 +83,7 @@ export function Deck({ category, saved, direction, onMark, onKeep }: Props) {
 
   const restart = (list: Card[]) => {
     setCards(list)
+    setRound((r) => r + 1)
     setIndex(0)
     setAgain([])
     setFlipped(false)
@@ -105,11 +111,10 @@ export function Deck({ category, saved, direction, onMark, onKeep }: Props) {
     setDrag(0)
   }
 
-  const offset = leaving ? `${leaving * 130}vw` : `${drag}px`
+  const shift = leaving ? `${leaving * 130}vw` : `${drag}px`
   const tilt = leaving ? leaving * 18 : drag / 18
   const hint = leaving || Math.max(-1, Math.min(1, drag / SWIPE_DISTANCE))
 
-  const left = cards.length - index
   const learned = index - again.length
 
   return (
@@ -125,26 +130,38 @@ export function Deck({ category, saved, direction, onMark, onKeep }: Props) {
       {card ? (
         <>
           <div className="stage">
-            {left > 2 && <div className="slot pile-red card-back" aria-hidden="true" />}
-            {left > 1 && <div className="slot pile-pale" aria-hidden="true" />}
-            {next && (
-              <div className="slot" key={`${next.id}-${index + 1}`} aria-hidden="true" inert>
-                <FlashCard card={next} position={index + 2} icon={category.icon} direction={direction} flipped={false} />
-              </div>
-            )}
-            <div
-              key={`${card.id}-${index}`}
-              className={`slot top${start.current ? ' dragging' : ''}`}
-              style={{ transform: `translateX(${offset}) rotate(${tilt}deg)` }}
-              onPointerDown={onPointerDown}
-              onPointerMove={onPointerMove}
-              onPointerUp={onPointerUp}
-              onPointerCancel={onPointerCancel}
-            >
-              <FlashCard card={card} position={index + 1} icon={category.icon} direction={direction} flipped={flipped} />
-              <span className="stamp yes" style={{ opacity: Math.max(0, hint) }} aria-hidden="true">Biliyorum</span>
-              <span className="stamp no" style={{ opacity: Math.max(0, -hint) }} aria-hidden="true">Tekrar</span>
-            </div>
+            {cards.slice(index, index + VISIBLE).map((c, offset) => {
+              const i = index + offset
+              const top = offset === 0
+              // Öndeki kart giderken sıradaki kart doğrulup öne geçer; gerisi yerinden oynamaz.
+              const rising = offset === 1 && leaving !== 0
+              const face = <FlashCard card={c} position={i + 1} icon={category.icon} direction={direction} flipped={top && flipped} />
+              return top ? (
+                <div
+                  key={`${round}-${i}`}
+                  className={`slot top${start.current ? ' dragging' : ''}`}
+                  style={{ zIndex: VISIBLE, transform: `translateX(${shift}) rotate(${tilt}deg)` }}
+                  onPointerDown={onPointerDown}
+                  onPointerMove={onPointerMove}
+                  onPointerUp={onPointerUp}
+                  onPointerCancel={onPointerCancel}
+                >
+                  {face}
+                  <span className="stamp yes" style={{ opacity: Math.max(0, hint) }} aria-hidden="true">Biliyorum</span>
+                  <span className="stamp no" style={{ opacity: Math.max(0, -hint) }} aria-hidden="true">Tekrar</span>
+                </div>
+              ) : (
+                <div
+                  key={`${round}-${i}`}
+                  className={`slot${rising ? '' : ' under'}`}
+                  style={{ zIndex: VISIBLE - offset, transform: `translateX(0px) rotate(${rising ? 0 : restTilt(i)}deg)` }}
+                  aria-hidden="true"
+                  inert
+                >
+                  {face}
+                </div>
+              )
+            })}
             {/* Dokunma karta gider; bu düğme klavye ve ekran okuyucu içindir. */}
             <button className="slot flip" aria-label="Kartı çevir" onClick={() => { if (!leaving) setFlipped((f) => !f) }} />
           </div>
@@ -161,20 +178,22 @@ export function Deck({ category, saved, direction, onMark, onKeep }: Props) {
           </nav>
         </>
       ) : (
-        <section className="finish">
-          <Fan side={(again[1] ?? cards.at(-2) ?? cards[0])!} front={(again[0] ?? cards.at(-1))!} direction={direction} />
-          <h2>{again.length === 0 ? 'Hepsini bildin!' : 'Deste bitti'}</h2>
-          <p>{cards.length} karttan {learned} tanesini bildin.</p>
-          {again.length > 0 && (
-            <>
+        <section className={`finish${again.length ? ' has-again' : ''}`}>
+          <div className="finish-body">
+            <Fan side={(again[1] ?? cards.at(-2) ?? cards[0])!} front={(again[0] ?? cards.at(-1))!} direction={direction} />
+            <h2>{again.length === 0 ? 'Hepsini bildin!' : 'Deste bitti'}</h2>
+            <p>{cards.length} karttan {learned} tanesini bildin.</p>
+            {again.length > 0 && (
               <ul className="again">
                 {again.map((c) => <li key={c.id}><b lang="en">{c.en}</b> {c.tr}</li>)}
               </ul>
-              <button className="primary" onClick={() => restart(again)}>Bu {again.length} kartı tekrar et</button>
-            </>
-          )}
-          <button className={again.length ? 'secondary' : 'primary'} onClick={() => restart(category.cards)}>Baştan başla</button>
-          <a className="secondary" href="#/">Başka deste seç</a>
+            )}
+          </div>
+          <div className="finish-actions">
+            {again.length > 0 && <button className="primary" onClick={() => restart(again)}>Bu {again.length} kartı tekrar et</button>}
+            <button className={again.length ? 'secondary' : 'primary'} onClick={() => restart(category.cards)}>Baştan başla</button>
+            <a className="secondary" href="#/">Başka deste seç</a>
+          </div>
         </section>
       )}
     </main>

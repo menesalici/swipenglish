@@ -38,7 +38,7 @@ export function prepare(route: string, limit: number): Promise<unknown> {
   if (category) {
     const open = decks.find((d) => d.category === category)
     const index = open?.index ?? 0
-    cards = (open?.cards ?? category.cards).slice(index, index + 2)
+    cards = (open?.cards ?? category.cards).slice(index, index + 4)
   } else {
     const { side, front } = featured(decks, loadKnown())
     cards = [front, side]
