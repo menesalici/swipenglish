@@ -36,8 +36,13 @@ function loadSet(prefix: string): IconSet {
   return set
 }
 
-function svgFor(name: string): string | null {
+/** Çizimin kaynağı: SVG metni ya da "gemini:shirt" için hazır WebP. */
+function sourceFor(name: string): string | Buffer | null {
   const [prefix, icon] = name.includes(':') ? name.split(':') : ['fluent-emoji', name]
+  if (prefix === 'gemini') {
+    const file = join(root, 'art', 'gemini', `${icon}.webp`)
+    return existsSync(file) ? readFileSync(file) : null
+  }
   if (prefix === 'custom') {
     const file = join(root, 'art', 'custom', `${icon}.svg`)
     return existsSync(file) ? readFileSync(file, 'utf8') : null
@@ -74,33 +79,34 @@ const listFile = join(out, 'list.json')
 const before: Record<string, string> = existsSync(listFile) ? JSON.parse(readFileSync(listFile, 'utf8')) : {}
 const after: Record<string, string> = {}
 
-async function save(file: string, svg: string, size: number, quality: number) {
-  after[file] = createHash('sha256').update(`${size} ${quality} ${svg}`).digest('hex').slice(0, 16)
+async function save(file: string, source: string | Buffer, size: number, quality: number) {
+  after[file] = createHash('sha256').update(`${size} ${quality} `).update(source).digest('hex').slice(0, 16)
   if (before[file] === after[file] && existsSync(join(out, file))) return
-  await draw(svg, size).webp({ quality }).toFile(join(out, file))
+  await draw(source, size).webp({ quality }).toFile(join(out, file))
 }
 
-function draw(svg: string, size: number) {
+function draw(svg: string | Buffer, size: number) {
+  if (typeof svg !== 'string') return sharp(svg).resize(size, size)
   const width = Number(/<svg[^>]*?\swidth="([\d.]+)"/.exec(svg)?.[1] ?? /viewBox="\S+ \S+ ([\d.]+)/.exec(svg)?.[1])
   return sharp(Buffer.from(svg), { density: Math.min(2400, (72 * size) / width) })
     .resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
 }
 
 await Promise.all([...names].map(async (name) => {
-  const svg = svgFor(name)
-  if (!svg) {
+  const source = sourceFor(name)
+  if (!source) {
     problems.push(`Çizim bulunamadı: ${name}`)
     return
   }
-  await save(artFile(name), svg, CARD_SIZE, 86)
-  if (icons.has(name)) await save(`icons/${artFile(name)}`, svg, ICON_SIZE, 88)
+  await save(artFile(name), source, CARD_SIZE, 86)
+  if (icons.has(name)) await save(`icons/${artFile(name)}`, source, ICON_SIZE, 88)
 }))
 for (const file of readdirSync(out, { recursive: true, encoding: 'utf8' })) {
   const path = file.replaceAll('\\', '/')
   if (path.endsWith('.webp') && !after[path]) rmSync(join(out, file))
 }
 writeFileSync(listFile, JSON.stringify(after))
-const logo = svgFor('lion')
+const logo = sourceFor('lion')
 if (logo) await draw(logo, 180).png().toFile(join(root, 'public', 'icon.png'))
 
 if (problems.length) {

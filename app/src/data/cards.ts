@@ -4,7 +4,7 @@
  *   { id: 'lion', en: 'Lion', tr: 'Aslan', color: 'orange', art: 'lion' },
  *
  * art  : Fluent Emoji adı. Başka set için "circle-flags:tr" gibi önek kullan.
- *        "custom:apricot" ise art/custom/apricot.svg dosyasını kullanır.
+ *        "custom:apricot" ise art/custom/apricot.svg, "gemini:shirt" ise art/gemini/shirt.webp dosyasını kullanır.
  *
  * ex   : örnek cümle ve Türkçesi. art yoksa ex zorunludur.
  *
@@ -139,7 +139,7 @@ export const categories: Category[] = [
       { id: 'continent', en: 'Continent', tr: 'Kıta', color: 'orange', ex: ['Asia is the biggest continent.', 'Asya en büyük kıtadır.'] },
       { id: 'desert', en: 'Desert', tr: 'Çöl', color: 'blue', art: 'desert', ex: ['It never rains in this desert.', 'Bu çöle hiç yağmur yağmaz.'] },
       { id: 'valley', en: 'Valley', tr: 'Vadi', color: 'green', ex: ['There is a small village in the valley.', 'Vadide küçük bir köy var.'] },
-      { id: 'lake', en: 'Lake', tr: 'Göl', color: 'pink', ex: ['We are swimming in the lake.', 'Gölde yüzüyoruz.'] },
+      { id: 'lake', en: 'Lake', tr: 'Göl', color: 'pink', art: 'gemini:lake', ex: ['We are swimming in the lake.', 'Gölde yüzüyoruz.'] },
       { id: 'rock', en: 'Rock', tr: 'Kaya', color: 'yellow', art: 'rock', ex: ['The bird is sitting on a rock.', 'Kuş bir kayanın üstünde duruyor.'] },
       { id: 'season', en: 'Season', tr: 'Mevsim', color: 'teal', ex: ['Spring is my favourite season.', 'İlkbahar en sevdiğim mevsim.'] },
       { id: 'temperature', en: 'Temperature', tr: 'Sıcaklık', color: 'purple', art: 'thermometer', ex: ['The temperature is 30 degrees today.', 'Bugün sıcaklık 30 derece.'] },
@@ -396,7 +396,7 @@ export const categories: Category[] = [
       { id: 'break', en: 'Break', tr: 'Teneffüs', color: 'orange', ex: ['We play outside at break.', 'Teneffüste dışarıda oynarız.'] },
       { id: 'lunch', en: 'Lunch', tr: 'Öğle yemeği', color: 'green', art: 'bento-box', ex: ['We have lunch at twelve o’clock.', 'Öğle yemeğini saat on ikide yeriz.'] },
       { id: 'double-lessons', en: 'Double lessons', tr: 'Blok ders', color: 'blue', ex: ['We have double lessons on Monday.', 'Pazartesi günü blok dersimiz var.'] },
-      { id: 'desk', en: 'Desk', tr: 'Sıra', color: 'green', ex: ['There are two pens on my desk.', 'Sıramda iki kalem var.'] },
+      { id: 'desk', en: 'Desk', tr: 'Sıra', color: 'green', art: 'gemini:desk', ex: ['There are two pens on my desk.', 'Sıramda iki kalem var.'] },
       { id: 'seat', en: 'Seat', tr: 'Oturacak yer', color: 'pink', art: 'seat', ex: ['Is this seat free?', 'Bu yer boş mu?'] },
       { id: 'board', en: 'Board', tr: 'Tahta', color: 'yellow', ex: ['The teacher writes on the board.', 'Öğretmen tahtaya yazar.'] },
       { id: 'board-marker', en: 'Board marker', tr: 'Tahta kalemi', color: 'teal', art: 'crayon', ex: ['The blue board marker is empty.', 'Mavi tahta kaleminin mürekkebi bitmiş.'] },
@@ -499,7 +499,7 @@ export const categories: Category[] = [
     id: 'giysiler', name: 'Giysiler', color: 'pink', icon: 't-shirt',
     cards: [
       { id: 't-shirt', en: 'T-shirt', tr: 'Tişört', color: 'blue', art: 't-shirt', ex: ['My favourite T-shirt is blue.', 'En sevdiğim tişört mavi.'] },
-      { id: 'shirt', en: 'Shirt', tr: 'Gömlek', color: 'green', ex: ['Dad always wears a white shirt.', 'Babam her zaman beyaz gömlek giyer.'] },
+      { id: 'shirt', en: 'Shirt', tr: 'Gömlek', color: 'green', art: 'gemini:shirt', ex: ['Dad always wears a white shirt.', 'Babam her zaman beyaz gömlek giyer.'] },
       { id: 'trousers', en: 'Trousers', tr: 'Pantolon', color: 'pink', ex: ['These trousers are very long.', 'Bu pantolon çok uzun.'] },
       { id: 'jeans', en: 'Jeans', tr: 'Kot pantolon', color: 'yellow', art: 'jeans', ex: ['I wear jeans at the weekend.', 'Hafta sonu kot pantolon giyerim.'] },
       { id: 'shorts', en: 'Shorts', tr: 'Şort', color: 'teal', art: 'shorts', ex: ['We wear shorts in summer.', 'Yazın şort giyeriz.'] },
@@ -739,7 +739,7 @@ export const categories: Category[] = [
       { id: 'cupboard', en: 'Cupboard', tr: 'Dolap', color: 'yellow', ex: ['The glasses are in the cupboard.', 'Bardaklar dolapta.'] },
       { id: 'wardrobe', en: 'Wardrobe', tr: 'Gardırop', color: 'teal', ex: ['Your dress is in the wardrobe.', 'Elbisen gardıropta.'] },
       { id: 'lamp', en: 'Lamp', tr: 'Lamba', color: 'purple', ex: ['Turn off the lamp, please.', 'Lambayı kapat lütfen.'] },
-      { id: 'fridge', en: 'Fridge', tr: 'Buzdolabı', color: 'red', ex: ['There is some milk in the fridge.', 'Buzdolabında biraz süt var.'] },
+      { id: 'fridge', en: 'Fridge', tr: 'Buzdolabı', color: 'red', art: 'gemini:fridge', ex: ['There is some milk in the fridge.', 'Buzdolabında biraz süt var.'] },
       { id: 'oven', en: 'Oven', tr: 'Fırın', color: 'slate', ex: ['The cake is in the oven.', 'Kek fırında.'] },
       { id: 'dishwasher', en: 'Dishwasher', tr: 'Bulaşık makinesi', color: 'brown', ex: ['Put the plates in the dishwasher.', 'Tabakları bulaşık makinesine koy.'] },
       { id: 'knife', en: 'Knife', tr: 'Bıçak', color: 'orange', art: 'kitchen-knife', ex: ['This knife is very sharp.', 'Bu bıçak çok keskin.'] },
