@@ -4,7 +4,7 @@ import { situations } from '../data/phrases'
 import { grades, themeColor, THEME_ICONS, themes, type Theme } from '../data/school'
 import type { Goal } from '../storage'
 import { GoalLink } from './Goal'
-import { BackIcon, CardsIcon, ChatIcon, ForwardIcon, PenIcon, PuzzleIcon, SheetIcon } from './icons'
+import { BackIcon, BookIcon, CardsIcon, ChatIcon, ForwardIcon, PenIcon, PuzzleIcon, SheetIcon } from './icons'
 
 const count = (cards: { id: string }[], set: Set<string>) => cards.filter((card) => set.has(card.id)).length
 
@@ -74,7 +74,8 @@ function Step({ href, icon, name, note }: { href: string; icon: ReactNode; name:
 }
 
 export function ThemePage({ theme, known, written }: { theme: Theme; known: Set<string>; written: Set<string> }) {
-  const { words, talk, grammar, exam } = theme.content!
+  const { words, groups, talk, grammar, reading, exam } = theme.content!
+  const parts = groups?.reduce((sum, g) => sum + g.decks.length, 0)
   const at = `#/okul/${theme.grade}/${theme.no}`
   return (
     <main className="page">
@@ -87,12 +88,47 @@ export function ThemePage({ theme, known, written }: { theme: Theme; known: Set<
         <img src={iconUrl(THEME_ICONS[theme.no]!)} alt="" />
       </div>
       <ol className="steps">
-        <Step href={`${at}/kelimeler`} icon={<CardsIcon />} name="Kelimeler" note={`${count(words.cards, known)}/${words.cards.length} tanıyorsun`} />
+        <Step href={`${at}/kelimeler`} icon={<CardsIcon />} name="Kelimeler" note={`${parts ? `${parts} kısa bölüm, ` : ''}${count(words.cards, known)}/${words.cards.length} tanıyorsun`} />
         <Step href={`${at}/yaz`} icon={<PenIcon />} name="Yazarak dene" note={`${count(words.cards, written)}/${words.cards.length} yazabiliyorsun`} />
         <Step href={`${at}/kaliplar`} icon={<ChatIcon />} name="Kalıplar" note={`${talk.cards.length} cümle iskeleti`} />
         <Step href={`${at}/gramer`} icon={<PuzzleIcon />} name="Gramer" note={`${grammar.length} konu, örnekle ve deneyerek`} />
+        {reading && <Step href={`${at}/okuma`} icon={<BookIcon />} name="Okuma" note="Kısa metin, doğru mu yanlış mı?" />}
         <Step href={`${at}/yazili`} icon={<SheetIcon />} name="Yazılı provası" note={`${exam.questions.length} açık uçlu soru, 100 puan`} />
       </ol>
+    </main>
+  )
+}
+
+/** Temanın kelimeleri: kitaptaki alt konular ve altlarında kısa desteler. */
+export function WordGroups({ theme, known, written }: { theme: Theme; known: Set<string>; written: Set<string> }) {
+  return (
+    <main className="page">
+      <header className="sub-head">
+        <a className="icon-button" href={`#/okul/${theme.grade}/${theme.no}`} aria-label="Temaya dön"><BackIcon /></a>
+        <h1>{theme.name}: Kelimeler</h1>
+      </header>
+      {theme.content!.groups!.map((group) => (
+        <section key={group.name}>
+          <div className="section-head">
+            <h2>{group.name}</h2>
+            <span>{group.decks.reduce((sum, d) => sum + d.cards.length, 0)} kelime</span>
+          </div>
+          <ul className="rows">
+            {group.decks.map((d) => (
+              <li key={d.id}>
+                <a className={`row c-${d.color}`} href={`#/${d.id}`}>
+                  <img src={iconUrl(d.icon)} alt="" />
+                  <span>
+                    <b>{d.name}</b>
+                    <small>{count(d.cards, written) ? `${count(d.cards, written)} tanesini yazabiliyorsun` : `${d.cards.length} kart`}</small>
+                  </span>
+                  <em>{count(d.cards, known)}/{d.cards.length}</em>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </main>
   )
 }

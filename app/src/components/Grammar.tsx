@@ -44,7 +44,7 @@ function Order({ sentence, extra, onDone }: { sentence: string; extra: string; o
   )
 }
 
-export function Grammar({ topics, back }: { topics: GrammarTopic[]; back: string }) {
+export function Grammar({ topics, back, next: after }: { topics: GrammarTopic[]; back: string; next: 'okuma' | 'yazili' }) {
   // Her konu: önce örnekler, sonra sıralama cümleleri.
   const screens = topics.flatMap((topic) => [{ topic, order: undefined }, ...topic.order.map((order) => ({ topic, order }))])
   const [at, setAt] = useState(0)
@@ -61,9 +61,9 @@ export function Grammar({ topics, back }: { topics: GrammarTopic[]; back: string
       {!screen ? (
         <section className="task-body done">
           <h2>Gramer bitti</h2>
-          <p>Aynı yapılar yazılı provasında da karşına çıkacak.</p>
+          <p>Aynı yapılar {after === 'okuma' ? 'okuma metninde ve ' : ''}yazılı provasında da karşına çıkacak.</p>
           <div className="actions">
-            <a className="primary" href={`${back}/yazili`}>Yazılı provasına geç</a>
+            <a className="primary" href={`${back}/${after}`}>{after === 'okuma' ? 'Okumaya geç' : 'Yazılı provasına geç'}</a>
             <a className="secondary" href={back}>Temaya dön</a>
           </div>
         </section>

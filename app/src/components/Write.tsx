@@ -10,8 +10,13 @@ const ROUND = 8
 const clean = (text: string) => text.toLowerCase().replace(/[’‘`]/g, "'").replace(/[.,!?]/g, '').replace(/[\s-]+/g, ' ').trim().replace(/^(a|an|the|to) (?=.)/, '')
 
 /** Türkçesini ve resmini görüp İngilizcesini yazma. Önce tanınan ama henüz yazılamayan kelimeler gelir. */
-export function Write({ cards, known, written, back, onWritten }: {
-  cards: Card[]; known: Set<string>; written: Set<string>; back: string; onWritten: (id: string) => void
+export function Write({ title, cards, known, written, back, next: after, onWritten }: {
+  /** Yalnızca bir bölüm yazılıyorsa onun adı. */
+  title: string | undefined
+  cards: Card[]; known: Set<string>; written: Set<string>; back: string
+  /** Bütün kelimeler yazılınca önerilen bölüm. */
+  next: { href: string; label: string } | undefined
+  onWritten: (id: string) => void
 }) {
   const choose = () => {
     const rank = (card: Card) => (written.has(card.id) ? 2 : known.has(card.id) ? 0 : 1)
@@ -25,6 +30,7 @@ export function Write({ cards, known, written, back, onWritten }: {
   const [right, setRight] = useState(0)
   const input = useRef<HTMLInputElement>(null)
   const card = list[index]
+  const left = cards.filter((c) => !written.has(c.id)).length
 
   useEffect(() => void loadArt(list), [list])
 
@@ -50,8 +56,8 @@ export function Write({ cards, known, written, back, onWritten }: {
   return (
     <main className="task">
       <header className="task-head">
-        <a className="icon-button" href={back} aria-label="Temaya dön"><BackIcon /></a>
-        <h1>Yazarak dene</h1>
+        <a className="icon-button" href={back} aria-label="Geri dön"><BackIcon /></a>
+        <h1>{title ?? 'Yazarak dene'}</h1>
         <span>{Math.min(index + 1, list.length)}/{list.length}</span>
         <div className="bar" aria-hidden="true"><i style={{ width: `${(index / list.length) * 100}%` }} /></div>
       </header>
@@ -88,11 +94,12 @@ export function Write({ cards, known, written, back, onWritten }: {
       ) : (
         <section className="task-body done">
           <strong>{right}/{list.length}</strong>
-          <h2>{right === list.length ? 'Hepsini yazdın!' : 'Tur bitti'}</h2>
-          <p>Yazabildiğin kelimeler sonraki turda arkaya geçer.</p>
+          <h2>{left ? 'Tur bitti' : 'Hepsini yazdın!'}</h2>
+          <p>{left ? `${title ? 'Bu bölümde' : 'Bu temada'} yazman gereken ${left} kelime kaldı.` : `${title ? 'Bu bölümün' : 'Temanın'} bütün kelimelerini yazdın.`}</p>
           <div className="actions">
-            <button className="primary" onClick={() => { setList(choose()); setIndex(0); setRight(0) }}>Yeni tur</button>
-            <a className="secondary" href={back}>Temaya dön</a>
+            {!left && after && <a className="primary" href={after.href}>{after.label}</a>}
+            <button className={!left && after ? 'secondary' : 'primary'} onClick={() => { setList(choose()); setIndex(0); setRight(0) }}>Yeni tur</button>
+            <a className="secondary" href={back}>{title ? 'Bölümlere dön' : 'Temaya dön'}</a>
           </div>
         </section>
       )}

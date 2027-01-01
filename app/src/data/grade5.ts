@@ -112,7 +112,33 @@ export const grade5: Record<number, ThemeSource> = {
   3: {
     title: 'Personal Life',
     about: 'Vücut, giysiler, günlük işler',
-    words: 'neck finger arm body eye face foot hair hand head nose tooth teeth height leg thin average curly straight round square-shape tall short wavy oval belt trousers ring bag boots cap coat costume dress earrings fashion glasses gloves handbag hat jacket jeans jumper necklace raincoat scarf headscarf shirt shoes shorts skirt sock sunglasses t-shirt umbrella watch silver clothing bow outfit own try-on wear create thick trendy comfortable ordinary fancy different cool computer book magazine music video-game map path adventure adventurer fashion-show watch-verb draw read go-shopping go-out travel smile find daily general rarely sometimes always never spring summer autumn winter accessories backpack casual-clothes cotton silk wool fabric recycled dark light-colour loose medium-height fashionable stylish fairy',
+    words: [
+      {
+        name: 'Vücut ve dış görünüş', color: 'orange',
+        parts: [
+          { id: 'vucut', name: 'Vücudum', icon: 'flexed-biceps', words: 'head hair face eye nose tooth teeth neck body arm hand finger leg foot' },
+          { id: 'gorunus', name: 'Dış görünüş', icon: 'person-curly-hair', words: 'tall short medium-height height average thin curly straight wavy round oval square-shape' },
+        ],
+      },
+      {
+        name: 'Giysiler', color: 'pink',
+        parts: [
+          { id: 'giysiler', name: 'Giysiler', icon: 't-shirt', words: 't-shirt shirt jumper jacket coat raincoat dress skirt trousers jeans shorts sock shoes boots' },
+          { id: 'aksesuarlar', name: 'Aksesuarlar', icon: 'womans-hat', words: 'accessories hat cap scarf headscarf gloves glasses sunglasses belt bow umbrella' },
+          { id: 'canta-taki', name: 'Çanta, takı ve kumaş', icon: 'handbag', words: 'bag handbag backpack watch ring earrings necklace silver fabric cotton silk wool recycled' },
+          { id: 'nasil-bir-giysi', name: 'Nasıl bir giysi?', icon: 'smiling-face-with-sunglasses', words: 'comfortable loose thick dark light-colour different ordinary fancy cool trendy stylish fashionable' },
+          { id: 'giyim-moda', name: 'Giyim ve moda', icon: 'dress', words: 'clothing casual-clothes outfit costume fashion fashion-show wear try-on own create' },
+        ],
+      },
+      {
+        name: 'Günlük işler', color: 'teal',
+        parts: [
+          { id: 'evde', name: 'Evde', icon: 'open-book', words: 'read book magazine draw music watch-verb computer video-game smile fairy' },
+          { id: 'disarida', name: 'Dışarıda', icon: 'world-map', words: 'go-out go-shopping travel map path find adventure adventurer' },
+          { id: 'ne-siklikla', name: 'Ne zaman, ne sıklıkla?', icon: 'maple-leaf', words: 'always sometimes rarely never daily general spring summer autumn winter' },
+        ],
+      },
+    ],
     talk: 'giyim',
     grammar: [
       {
@@ -140,6 +166,22 @@ export const grade5: Record<number, ThemeSource> = {
         order: [['Emre loves his new jacket.', 'he'], ['We hang our coats here.', 'we’re']],
       },
     ],
+    reading: {
+      title: 'The Yellow Raincoat',
+      text: [
+        'Defne is twelve years old. She is of medium height and she has got short, straight hair. She always wears her yellow raincoat, in winter and in summer! It is old and very big, but it is comfortable.',
+        'Every day after school, Defne goes out with her dog, Limon. They walk on a path near the river. There is a map, a book and a sandwich in her backpack. She sometimes draws the birds there. She never plays video games on sunny days.',
+        'Her brother Kaan is very different. He loves fashion and he usually wears trendy jackets and sunglasses. “You look like a banana!” he says. But Kaan hasn’t got a raincoat. On rainy days he smiles and asks, “Can I wear your raincoat, please?”',
+      ],
+      items: [
+        { say: 'Defne has got long, wavy hair.', proof: 'she has got short, straight hair.', fix: { sample: 'Defne has got short, straight hair.', needs: /short.*straight|straight.*short/i } },
+        { say: 'Defne wears her raincoat in summer.', proof: 'She always wears her yellow raincoat, in winter and in summer!' },
+        { say: 'Defne and her dog walk near the river.', proof: 'They walk on a path near the river.' },
+        { say: 'There is a computer in Defne’s backpack.', proof: 'There is a map, a book and a sandwich in her backpack.', fix: { sample: 'There is a map in Defne’s backpack.', needs: /\b(map|book|sandwich)\b/i } },
+        { say: 'Defne always plays video games on sunny days.', proof: 'She never plays video games on sunny days.', fix: { sample: 'Defne never plays video games on sunny days.', needs: /\bnever plays?\b|does(n.?t| not) play/i } },
+        { say: 'Kaan likes trendy clothes.', proof: 'He loves fashion and he usually wears trendy jackets and sunglasses.' },
+      ],
+    },
     exam: {
       title: 'My Cousin Ada',
       text: [

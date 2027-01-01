@@ -191,7 +191,7 @@ export function Deck({ category, back, next, saved, onMark, onKeep }: Props) {
             {again.length > 0 && <button className="primary" onClick={() => restart(again)}>Bu {again.length} kartı tekrar et</button>}
             {next && again.length === 0 && <a className="primary" href={next.href}>{next.label}</a>}
             <button className={again.length || next ? 'secondary' : 'primary'} onClick={() => restart(category.cards)}>Baştan başla</button>
-            <a className="secondary" href={back}>{next ? 'Temaya dön' : 'Başka deste seç'}</a>
+            <a className="secondary" href={back}>{category.id.includes('/kelimeler/') ? 'Bölümlere dön' : next ? 'Temaya dön' : 'Başka deste seç'}</a>
           </div>
         </section>
       )}

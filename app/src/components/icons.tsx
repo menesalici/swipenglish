@@ -16,3 +16,4 @@ export const SchoolIcon = () => <svg {...base}><path d="M2.500 9.500 12 5l9.500 
 export const PenIcon = () => <svg {...base}><path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z" /><path d="M13.500 7 17 10.500" /></svg>
 export const PuzzleIcon = () => <svg {...base}><rect x="3.500" y="4.500" width="8" height="6" rx="1.500" /><rect x="14.500" y="4.500" width="6" height="6" rx="1.500" /><rect x="3.500" y="13.500" width="5" height="6" rx="1.500" /><rect x="11.500" y="13.500" width="9" height="6" rx="1.500" /></svg>
 export const SheetIcon = () => <svg {...base}><path d="M6 3.500h8.500L19 8v12.500H6z" /><path d="M9.500 12h6M9.500 16h4" /></svg>
+export const BookIcon = () => <svg {...base}><path d="M12 6.5C10 5 7 4.500 3.500 4.500v14c3.500 0 6.500.5 8.500 2 2-1.500 5-2 8.500-2v-14C17 4.500 14 5 12 6.500zM12 6.500v14" /></svg>

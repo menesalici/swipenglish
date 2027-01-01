@@ -1,4 +1,4 @@
-import { categories, type Card, type Category } from './cards.ts'
+import { categories, type Card, type Category, type Color } from './cards.ts'
 import { grade5 } from './grade5.ts'
 import { situations } from './phrases.ts'
 
@@ -26,6 +26,25 @@ export interface Question {
   checklist?: string[]
 }
 
+/** Kısa metin ve hakkında cümleler: doğru mu yanlış mı, yanlışsa doğrusu ne? */
+export interface Reading {
+  title: string
+  text: string[]
+  items: {
+    say: string
+    /** Cevabı gösteren cümle; metindekiyle harfi harfine aynı. */
+    proof: string
+    /** Yalnızca yanlış cümlede: düzeltilmiş hâli ve içinde aranan bilgi. */
+    fix?: { sample: string; needs: RegExp }
+  }[]
+}
+
+/** Kitaptaki bir alt konu ve küçük kelime desteleri. */
+export interface WordGroup {
+  name: string
+  decks: Category[]
+}
+
 export interface Theme {
   grade: number
   no: number
@@ -36,18 +55,22 @@ export interface Theme {
   wordCount: number
   /** Hazırlanmış temalarda dolu gelir. */
   content?: {
+    /** Temanın bütün kelimeleri. */
     words: Category
+    /** Aynı kelimelerin küçük bölümleri; daha bölünmemiş temada yoktur. */
+    groups?: WordGroup[]
     talk: Category
     grammar: GrammarTopic[]
+    reading?: Reading
     exam: { title: string; text: string[]; questions: Question[] }
   }
 }
 
 /** Bir temanın yazıldığı hâli: kelimeler kart id'leri, kalıplar phrases.ts'teki durumun id'si. */
-export interface ThemeSource extends Pick<NonNullable<Theme['content']>, 'grammar' | 'exam'> {
+export interface ThemeSource extends Pick<NonNullable<Theme['content']>, 'grammar' | 'reading' | 'exam'> {
   title: string
   about: string
-  words: string
+  words: string | { name: string; color: Color; parts: { id: string; name: string; icon: string; words: string }[] }[]
   talk: string
 }
 
@@ -96,13 +119,21 @@ function build(grade: number, no: number, wordCount: number): Theme {
   const at = `okul/${grade}/${no}`
   const talk = situations.find((s) => s.id === source.talk)
   if (!talk) throw new Error(`Böyle bir kalıp durumu yok: ${source.talk}`)
-  const cards = pick(source.words)
+  const groups = typeof source.words === 'string' ? undefined : source.words.map((group): WordGroup => ({
+    name: group.name,
+    decks: group.parts.map((part) => ({
+      id: `${at}/kelimeler/${part.id}`, name: part.name, color: group.color, icon: part.icon, cards: pick(part.words),
+    })),
+  }))
+  const cards = groups ? groups.flatMap((g) => g.decks.flatMap((d) => d.cards)) : pick(source.words as string)
   return {
     grade, no, name, title: source.title, about: source.about, wordCount: cards.length,
     content: {
       words: { id: `${at}/kelimeler`, name, color: themeColor(no), icon: THEME_ICONS[no]!, cards },
+      groups,
       talk: { ...talk, id: `${at}/kaliplar` },
       grammar: source.grammar,
+      reading: source.reading,
       exam: source.exam,
     },
   }
@@ -113,5 +144,5 @@ export const themes: Theme[] = grades.flatMap((grade) => COUNTS[grade]!.map(([no
 /** Kartla çalışılan bütün desteler; id aynı zamanda adrestir. */
 export const decks: Category[] = [
   ...categories, ...situations,
-  ...themes.flatMap((t) => (t.content ? [t.content.words, t.content.talk] : [])),
+  ...themes.flatMap(({ content: c }) => (c ? [...(c.groups?.flatMap((g) => g.decks) ?? [c.words]), c.talk] : [])),
 ]

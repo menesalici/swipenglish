@@ -4,7 +4,8 @@ import { Exam } from './components/Exam'
 import { Goal } from './components/Goal'
 import { Grammar } from './components/Grammar'
 import { Home } from './components/Home'
-import { Phrases, School, ThemePage } from './components/Lists'
+import { Phrases, School, ThemePage, WordGroups } from './components/Lists'
+import { Reading } from './components/Reading'
 import { Tabs } from './components/Tabs'
 import { Write } from './components/Write'
 import { decks as allDecks, themes } from './data/school'
@@ -52,9 +53,14 @@ export function App() {
     window.location.hash = '#/'
   }
 
-  const [door, grade, no, step] = route.split('/')
+  const [door, grade, no, step, part] = route.split('/')
   const theme = themes.find((t) => t.grade === Number(grade) && t.no === Number(no))
   const themeHref = `#/okul/${grade}/${no}`
+
+  // Bölünmüş temada kelimeler küçük destelerdir: çevir, yaz, sıradaki bölüme geç.
+  const parts = theme?.content?.groups?.flatMap((g) => g.decks)
+  const at = parts?.findIndex((d) => d.id === `okul/${grade}/${no}/kelimeler/${part}`) ?? -1
+  const following = at >= 0 ? parts![at + 1] : undefined
 
   const category = allDecks.find((c) => c.id === route)
   if (category) {
@@ -62,8 +68,8 @@ export function App() {
       <Deck
         key={category.id}
         category={category}
-        back={door === 'okul' ? themeHref : category.cards[0]!.slots ? '#/kaliplar' : '#/konular'}
-        next={step === 'kelimeler' ? { href: `${themeHref}/yaz`, label: 'Şimdi yazarak dene' } : undefined}
+        back={at >= 0 ? `${themeHref}/kelimeler` : door === 'okul' ? themeHref : category.cards[0]!.slots ? '#/kaliplar' : '#/konular'}
+        next={step === 'kelimeler' ? { href: `${themeHref}/yaz${part ? `/${part}` : ''}`, label: 'Şimdi yazarak dene' } : undefined}
         saved={decks.find((d) => d.category.id === category.id)}
         onMark={mark}
         onKeep={keepDeck}
@@ -71,8 +77,23 @@ export function App() {
     )
   }
   if (door === 'okul' && theme?.content) {
-    if (step === 'yaz') return <Write cards={theme.content.words.cards} known={known} written={written} back={themeHref} onWritten={markWritten} />
-    if (step === 'gramer') return <Grammar topics={theme.content.grammar} back={themeHref} />
+    if (step === 'kelimeler' && theme.content.groups) return <WordGroups theme={theme} known={known} written={written} />
+    if (step === 'yaz') {
+      return (
+        <Write
+          key={route}
+          title={parts?.[at]?.name}
+          cards={(parts?.[at] ?? theme.content.words).cards}
+          known={known}
+          written={written}
+          back={at >= 0 ? `${themeHref}/kelimeler` : themeHref}
+          next={following && { href: `#/${following.id}`, label: `Sıradaki: ${following.name}` }}
+          onWritten={markWritten}
+        />
+      )
+    }
+    if (step === 'gramer') return <Grammar topics={theme.content.grammar} back={themeHref} next={theme.content.reading ? 'okuma' : 'yazili'} />
+    if (step === 'okuma' && theme.content.reading) return <Reading reading={theme.content.reading} back={themeHref} />
     if (step === 'yazili') return <Exam exam={theme.content.exam} back={themeHref} />
     return <ThemePage theme={theme} known={known} written={written} />
   }

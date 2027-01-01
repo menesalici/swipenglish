@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { artFile, artNames, categories } from '../src/data/cards.ts'
 import { situations } from '../src/data/phrases.ts'
-import { THEME_ICONS } from '../src/data/school.ts'
+import { decks, THEME_ICONS } from '../src/data/school.ts'
 
 interface IconSet {
   width?: number
@@ -53,10 +53,10 @@ function svgFor(name: string): string | null {
 const problems: string[] = []
 const ids = new Set<string>()
 const names = new Set<string>()
-Object.values(THEME_ICONS).forEach((name) => names.add(name))
+const icons = new Set([...decks.map((deck) => deck.icon), ...Object.values(THEME_ICONS)])
+icons.forEach((name) => names.add(name))
 const hasAudio = (file: string) => existsSync(join(root, 'public', 'audio', `${file}.mp3`))
 for (const category of [...categories, ...situations]) {
-  names.add(category.icon)
   for (const card of category.cards) {
     if (ids.has(card.id)) problems.push(`Aynı id iki kez kullanılmış: ${card.id}`)
     ids.add(card.id)
@@ -86,7 +86,6 @@ function draw(svg: string, size: number) {
     .resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
 }
 
-const icons = new Set([...categories.map((c) => c.icon), ...situations.map((c) => c.icon), ...Object.values(THEME_ICONS)])
 await Promise.all([...names].map(async (name) => {
   const svg = svgFor(name)
   if (!svg) {
