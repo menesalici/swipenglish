@@ -75,7 +75,7 @@ export function Home({ known, decks, goal }: Props) {
 
       <footer className="credits">
         Çizimler: <a href="https://github.com/microsoft/fluentui-emoji">Fluent Emoji</a> (MIT),{' '}
-        <a href="https://github.com/HatScripts/circle-flags">circle-flags</a> (MIT)
+        <a href="https://github.com/HatScripts/circle-flags">circle-flags</a> (MIT). Bir kısmı Gemini ile üretildi.
       </footer>
     </main>
   )

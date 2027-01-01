@@ -4,6 +4,8 @@
 //
 // Sıra: sol üst, sağ üst, sol alt, sağ alt. Boş bırakılacak köşe için "-" yaz.
 // Çizimin arasında küçük beyaz boşluklar kaldıysa adın sonuna "+" koy (desk+); beyaz düğme gibi parçaları da silebileceği için varsayılan değil.
+// Çizimin kendi beyazı da silinirse (beyaz gömlek kolu) adın sonuna "!" koy (waiter!).
+// Yine de içinde oyuk açılıyorsa "#" ve kapanacak oyuğun piksel yarıçapını yaz (photo!#30): dar oyuklar çizimin kendi beyazıyla kapanır.
 import { mkdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
@@ -28,13 +30,16 @@ const { width, height } = await sharp(file).metadata()
 
 for (const [i, given] of names.entries()) {
   if (given === '-') continue
-  const name = given.replace('+', '')
-  const area = given.endsWith('+') ? HOLE_AREA / 12 : HOLE_AREA
+  const name = given.replace(/[+!]|#\d+/g, '')
+  const area = given.includes('+') ? HOLE_AREA / 12 : given.includes('!') ? HOLE_AREA * 5 : HOLE_AREA
+  const white = given.includes('!') ? 249 : WHITE
   const w = width >> 1
   const h = height >> 1
-  const { data } = await sharp(file).extract({ left: (i % 2) * w, top: (i >> 1) * h, width: w, height: h })
-    .removeAlpha().raw().toBuffer({ resolveWithObject: true })
-  const low = (p) => Math.min(data[p * 3], data[p * 3 + 1], data[p * 3 + 2])
+  const part = sharp(file).extract({ left: (i % 2) * w, top: (i >> 1) * h, width: w, height: h }).removeAlpha()
+  const data = await part.clone().raw().toBuffer()
+  // JPEG'in kenarlarda bıraktığı kir, hassas eşikte çizim sanılmasın.
+  const look = given.includes('!') ? await part.clone().blur(2.2).raw().toBuffer() : data
+  const low = (p) => Math.min(look[p * 3], look[p * 3 + 1], look[p * 3 + 2])
 
   // Zemini bul: kenardan başlayan dolgu, sonra içeride kalan büyük beyaz boşluklar.
   const back = new Uint8Array(w * h)
@@ -55,13 +60,22 @@ for (const [i, given] of names.entries()) {
   const edge = []
   for (let x = 0; x < w; x++) edge.push(x, (h - 1) * w + x)
   for (let y = 0; y < h; y++) edge.push(y * w, y * w + w - 1)
-  if (edge.some((p) => low(p) < WHITE)) console.warn(`${name}: çizim çeyreğin kenarına değiyor`)
-  fill(edge.filter((p) => low(p) >= WHITE), WHITE, back)
+  if (edge.some((p) => low(p) < white)) console.warn(`${name}: çizim çeyreğin kenarına değiyor`)
+  fill(edge.filter((p) => low(p) >= white), white, back)
   const seen = back.slice()
   for (let p = 0; p < w * h; p++) {
     if (seen[p] || low(p) < HOLE) continue
     const hole = fill([p], HOLE, seen)
-    if (hole.length > area * w * h) fill(hole, WHITE, back)
+    if (hole.length > area * w * h) fill(hole, white, back)
+  }
+
+  if (given.includes('#')) {
+    const wide = Number(/#(\d+)/.exec(given)[1])
+    // Çizimi birkaç piksel büyütüp geri küçült: dar oyuklar kapanır, dış hat aynı kalır.
+    const far = distance(back, 0, w, h)
+    const grown = back.map((_, p) => (far[p] > wide ? 1 : 0))
+    const inner = distance(grown, 1, w, h)
+    for (let p = 0; p < w * h; p++) if (back[p] && !grown[p] && inner[p] > wide + 1) back[p] = 0
   }
 
   // Kenar pikselleri beyazla karışık: zemine yakın 3 piksellik şeritte rengin içindeki beyazı ayıkla.
@@ -102,4 +116,22 @@ for (const [i, given] of names.entries()) {
     .resize(SIZE - 2 * MARGIN, SIZE - 2 * MARGIN, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
     .extend({ top: MARGIN, bottom: MARGIN, left: MARGIN, right: MARGIN, background: { r: 0, g: 0, b: 0, alpha: 0 } }).webp({ quality: 88 }).toFile(join(out, `${name}.webp`))
   console.log(`${name}: hazır`)
+}
+
+/** Her pikselin, değeri `value` olan en yakın piksele uzaklığı. */
+function distance(mask, value, w, h) {
+  const d = new Float32Array(w * h).fill(1e6)
+  const near = (p, q, step) => { if (d[q] + step < d[p]) d[p] = d[q] + step }
+  for (let p = 0; p < w * h; p++) {
+    if (mask[p] === value) { d[p] = 0; continue }
+    const x = p % w
+    if (x) near(p, p - 1, 1)
+    if (p >= w) { near(p, p - w, 1); if (x) near(p, p - w - 1, Math.SQRT2); if (x < w - 1) near(p, p - w + 1, Math.SQRT2) }
+  }
+  for (let p = w * h - 1; p >= 0; p--) {
+    const x = p % w
+    if (x < w - 1) near(p, p + 1, 1)
+    if (p < w * (h - 1)) { near(p, p + w, 1); if (x < w - 1) near(p, p + w + 1, Math.SQRT2); if (x) near(p, p + w - 1, Math.SQRT2) }
+  }
+  return d
 }
