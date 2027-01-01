@@ -10,11 +10,10 @@ function synthesize(text: string) {
   window.speechSynthesis.speak(utterance)
 }
 
-/** Kayıtlı ses varsa onu çalar, yoksa kelimeyi tarayıcıya okutur. */
+/** Kelimenin kaydını çalar; kayıt yüklenemezse tarayıcıya okutur. */
 export function speak(card: Card) {
   current?.pause()
   if ('speechSynthesis' in window) window.speechSynthesis.cancel()
-  if (!card.audio) return synthesize(card.en)
   const audio = new Audio(`/audio/${card.id}.mp3`)
   current = audio
   audio.play().catch((error: DOMException) => {

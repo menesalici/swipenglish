@@ -56,10 +56,7 @@ for (const category of categories) {
     if (ids.has(card.id)) problems.push(`Aynı id iki kez kullanılmış: ${card.id}`)
     ids.add(card.id)
     artNames(card.art).forEach((name) => names.add(name))
-    const hasAudio = existsSync(join(root, 'public', 'audio', `${card.id}.mp3`))
-    if (hasAudio !== Boolean(card.audio)) {
-      problems.push(`${card.id}: audio ${card.audio ? 'true ama dosya yok' : 'yazılmamış ama dosya var'}`)
-    }
+    if (!existsSync(join(root, 'public', 'audio', `${card.id}.mp3`))) problems.push(`Ses dosyası yok: ${card.id} (tools/audio klasöründe npm start)`)
   }
 }
 
