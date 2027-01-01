@@ -13,21 +13,21 @@ export const grade5: Record<number, ThemeSource> = {
         name: 'İnsanlar, yerler ve kurallar', color: 'orange',
         parts: [
           { id: 'insanlar-yerler', name: 'İnsanlar ve yerler', icon: 'school', words: 'headmaster secretary coach assistant department administration-department gate library canteen lab science-lab conference-hall sports-field notice-board fountain' },
-          { id: 'kurallar', name: 'Okul kuralları', icon: 'loudspeaker', words: 'rule law obey respect protect safe uniform high-heels noise shouting fight chew-gum' },
+          { id: 'kurallar', name: 'Okul kuralları', icon: 'loudspeaker', words: 'rule law obey respect protect safe uniform high-heels noise shout shouting fight chew-gum' },
         ],
       },
       {
         name: 'Okul kulüpleri', color: 'purple',
         parts: [
           { id: 'kulupler', name: 'Kulüpler', icon: 'paintbrush', words: 'school-club art-club music-club drama-club film-club ballet-club folk-dance-club sports-club chess-club maths-club science-club technology-club environment-club' },
-          { id: 'etkinlikler', name: 'Kulüpte ve törende', icon: 'framed-picture', words: 'organise arrange solve national-day art-exhibition species utterance' },
+          { id: 'etkinlikler', name: 'Kulüpte ve törende', icon: 'framed-picture', words: 'organise arrange solve national-day art-exhibition historical ancient own species utterance' },
         ],
       },
       {
         name: 'Ülkeler', color: 'teal',
         parts: [
           { id: 'turk-dunyasi', name: 'Türk dünyası', icon: 'circle-flags:tr', words: 'country turkiye azerbaijan kazakhstan kyrgyzstan uzbekistan turkmenistan northern-cyprus' },
-          { id: 'avrupa', name: 'Avrupa', icon: 'circle-flags:it', words: 'uk scotland france italy spain greece russia' },
+          { id: 'avrupa', name: 'Avrupa', icon: 'circle-flags:it', words: 'uk england scotland germany france italy spain greece russia' },
           { id: 'uzak-ulkeler', name: 'Amerika, Asya, Avustralya', icon: 'circle-flags:jp', words: 'usa canada mexico brazil argentina china japan south-korea thailand australia' },
         ],
       },
@@ -124,7 +124,7 @@ export const grade5: Record<number, ThemeSource> = {
       {
         name: 'Sınıf eşyaları', color: 'yellow',
         parts: [
-          { id: 'siniftaki-esyalar', name: 'Sınıftaki eşyalar', icon: 'seat', words: 'board smart-board desk seat bookshelf poster rubbish-bin' },
+          { id: 'siniftaki-esyalar', name: 'Sınıftaki eşyalar', icon: 'seat', words: 'board smart-board desk seat bookcase bookshelf poster rubbish-bin' },
           { id: 'cantamda', name: 'Çantamda neler var?', icon: 'backpack', words: 'school-bag pencil-case notebook dictionary sheet rubber ruler crayon glue scissors board-marker material' },
         ],
       },
@@ -210,7 +210,7 @@ export const grade5: Record<number, ThemeSource> = {
           { id: 'giysiler', name: 'Giysiler', icon: 't-shirt', words: 't-shirt shirt jumper jacket coat raincoat dress skirt trousers jeans shorts sock shoes boots' },
           { id: 'aksesuarlar', name: 'Aksesuarlar', icon: 'womans-hat', words: 'accessories hat cap scarf headscarf gloves glasses sunglasses belt bow umbrella' },
           { id: 'canta-taki', name: 'Çanta, takı ve kumaş', icon: 'handbag', words: 'bag handbag backpack watch ring earrings necklace silver fabric cotton silk wool recycled' },
-          { id: 'nasil-bir-giysi', name: 'Nasıl bir giysi?', icon: 'smiling-face-with-sunglasses', words: 'comfortable loose thick dark light-colour different ordinary fancy cool trendy stylish fashionable' },
+          { id: 'nasil-bir-giysi', name: 'Nasıl bir giysi?', icon: 'smiling-face-with-sunglasses', words: 'comfortable loose thick dark bright light-colour different ordinary fancy cool trendy stylish fashionable' },
           { id: 'giyim-moda', name: 'Giyim ve moda', icon: 'dress', words: 'clothing casual-clothes outfit costume fashion fashion-show wear try-on own create' },
         ],
       },
@@ -219,7 +219,7 @@ export const grade5: Record<number, ThemeSource> = {
         parts: [
           { id: 'evde', name: 'Evde', icon: 'open-book', words: 'read book magazine draw music watch-verb computer video-game smile fairy' },
           { id: 'disarida', name: 'Dışarıda', icon: 'world-map', words: 'go-out go-shopping travel map path find adventure adventurer' },
-          { id: 'ne-siklikla', name: 'Ne zaman, ne sıklıkla?', icon: 'maple-leaf', words: 'always sometimes rarely never daily general spring summer autumn winter' },
+          { id: 'ne-siklikla', name: 'Ne zaman, ne sıklıkla?', icon: 'maple-leaf', words: 'always sometimes rarely never daily general spring summer autumn winter rainy' },
         ],
       },
     ],
@@ -295,7 +295,7 @@ export const grade5: Record<number, ThemeSource> = {
         name: 'Ailenin günlük işleri', color: 'orange',
         parts: [
           { id: 'aile', name: 'Aile ve görevler', icon: 'house-with-garden', words: 'member couple job role task organise organisation focus tidying pet-care take-care get-on-well' },
-          { id: 'evde', name: 'Evde bir gün', icon: 'cooking', words: 'breakfast brush newspaper flower diary resting relax' },
+          { id: 'evde', name: 'Evde bir gün', icon: 'cooking', words: 'weekend breakfast brush tidy garden flower newspaper diary resting relax' },
           { id: 'kimin', name: 'Kimin? Nasıl?', icon: 'backpack', words: 'mine yours his hers usual unusual everyday specific active' },
         ],
       },
@@ -303,8 +303,8 @@ export const grade5: Record<number, ThemeSource> = {
         name: 'Ailece hobiler', color: 'green',
         parts: [
           { id: 'hobiler', name: 'Hobiler', icon: 'person-biking', words: 'hobby cooking dancing swimming cycling fishing camping playing-football playing-golf join' },
-          { id: 'hobi-esyalari', name: 'Hobi eşyaları', icon: 'guitar', words: 'board-game computer-game bicycle scooter guitar piano camera photo photograph tent' },
-          { id: 'birlikte', name: 'Birlikte gidilen yerler', icon: 'basket', words: 'holiday beach forest have-a-picnic barbecue party festival museum art-museum' },
+          { id: 'hobi-esyalari', name: 'Hobi eşyaları', icon: 'guitar', words: 'board-game computer-game computer bicycle scooter guitar piano camera photo photograph tent' },
+          { id: 'birlikte', name: 'Birlikte gidilen yerler', icon: 'basket', words: 'visit holiday beach forest climb have-a-picnic barbecue party festival museum art-museum' },
         ],
       },
     ],
@@ -468,7 +468,7 @@ export const grade5: Record<number, ThemeSource> = {
         name: 'Yiyecekler', color: 'green',
         parts: [
           { id: 'temel', name: 'Temel yiyecekler', icon: 'bread', words: 'bread pasta flour sugar salt oil butter dairy meat beef tuna beans corn nuts' },
-          { id: 'malzemeler', name: 'Tatlandıranlar', icon: 'garlic', words: 'ingredient lemon garlic pepper spices cinnamon sauce dough baking-powder' },
+          { id: 'malzemeler', name: 'Sebze, sos ve baharat', icon: 'garlic', words: 'ingredient lettuce mushroom pepper garlic lemon spices cinnamon sauce dough baking-powder' },
           { id: 'tatli-icecek', name: 'Tatlılar ve içecekler', icon: 'pancakes', words: 'dessert sweet biscuit jam tart pie pancake croissant drink fruit-juice soda-water' },
           { id: 'nasil-yemek', name: 'Nasıl bir yemek?', icon: 'star-struck', words: 'fresh healthy tasty delicious special home-made boiled grilled sweet-taste light fatty put-on-weight lose-weight' },
         ],
@@ -658,7 +658,7 @@ export const grade5: Record<number, ThemeSource> = {
         name: 'Tatil', color: 'orange',
         parts: [
           { id: 'tatil', name: 'Tatil ve yolculuk', icon: 'beach-with-umbrella', words: 'holiday summer-holiday half-term-holiday trip journey tour sightseeing sightseeing-tour jolly destination tourism' },
-          { id: 'yerler', name: 'Gezilecek yerler', icon: 'ferris-wheel', words: 'beach seaside sandcastle seashell museum tower bridge zoo amusement-park view' },
+          { id: 'yerler', name: 'Gezilecek yerler', icon: 'ferris-wheel', words: 'beach seaside sandcastle seashell museum tower bridge zoo amusement-park national-park view' },
           { id: 'nasil', name: 'Nasıl bir yer?', icon: 'star-struck', words: 'amazing fun magical historical famous peaceful calm' },
         ],
       },
