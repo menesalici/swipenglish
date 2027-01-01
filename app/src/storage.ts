@@ -1,7 +1,18 @@
+import { categories, type Card, type Category } from './data/cards'
+
 export type Direction = 'en-tr' | 'tr-en'
+
+/** Yarım kalan deste. Listede en son oynanan deste en baştadır. */
+export interface OpenDeck {
+  category: Category
+  cards: Card[]
+  index: number
+  again: Card[]
+}
 
 const KNOWN = 'swipenglish.known'
 const DIRECTION = 'swipenglish.direction'
+const DECKS = 'swipenglish.decks'
 
 // Gizli sekmede localStorage kapalı olabilir; uygulama yine de çalışmalı.
 function read(key: string): string | null {
@@ -18,16 +29,39 @@ function write(key: string, value: string) {
     /* kaydedilemedi, sorun değil */
   }
 }
-
-export function loadKnown(): Set<string> {
+function readList(key: string): unknown[] {
   try {
-    const value: unknown = JSON.parse(read(KNOWN) ?? '[]')
-    return new Set(Array.isArray(value) ? value.filter((v) => typeof v === 'string') : [])
+    const value: unknown = JSON.parse(read(key) ?? '[]')
+    return Array.isArray(value) ? value : []
   } catch {
-    return new Set()
+    return []
   }
 }
+
+export const loadKnown = () => new Set(readList(KNOWN).filter((v) => typeof v === 'string'))
 export const saveKnown = (known: Set<string>) => write(KNOWN, JSON.stringify([...known]))
 
 export const loadDirection = (): Direction => (read(DIRECTION) === 'tr-en' ? 'tr-en' : 'en-tr')
 export const saveDirection = (direction: Direction) => write(DIRECTION, direction)
+
+/** Kayıttaki kartlardan biri artık yoksa o deste atlanır ve baştan başlar. */
+export function loadDecks(): OpenDeck[] {
+  return readList(DECKS).flatMap((value) => {
+    const saved = (value ?? {}) as Record<string, unknown>
+    const category = categories.find((c) => c.id === saved.category)
+    if (!category || !Array.isArray(saved.cards) || !Array.isArray(saved.again)) return []
+    const find = (ids: unknown[]) => ids.flatMap((id) => category.cards.find((c) => c.id === id) ?? [])
+    const cards = find(saved.cards)
+    const again = find(saved.again)
+    const index = Number(saved.index)
+    const valid = cards.length === saved.cards.length && again.length === saved.again.length
+      && Number.isInteger(index) && index > 0 && index < cards.length && again.length <= index
+    return valid ? [{ category, cards, index, again }] : []
+  })
+}
+export const saveDecks = (decks: OpenDeck[]) => {
+  const ids = (cards: Card[]) => cards.map((c) => c.id)
+  write(DECKS, JSON.stringify(decks.map((d) => (
+    { category: d.category.id, cards: ids(d.cards), index: d.index, again: ids(d.again) }
+  ))))
+}
