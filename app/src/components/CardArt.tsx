@@ -29,6 +29,17 @@ export function CardArt({ art }: { art: Art }) {
     )
   }
 
+  if ('week' in art) {
+    return (
+      <div className="art art-month">
+        <div className="leaf week">
+          {Array.from({ length: 7 }, (_, i) => <i key={i} className={art.week.includes(i + 1) ? 'on' : ''} />)}
+        </div>
+        <Picture name={art.icon} />
+      </div>
+    )
+  }
+
   if ('badge' in art) {
     return (
       <div className="art art-layered">

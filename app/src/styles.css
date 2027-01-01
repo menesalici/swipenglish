@@ -174,6 +174,9 @@ small { font-size: .9375rem; }
 .art-month { position: relative; color: var(--card-ink); }
 .leaf { position: absolute; inset: 4% 12% 10% 4%; display: grid; place-items: center; padding-top: 16%; background: linear-gradient(var(--c) 24%, #fff 24%); border-radius: 24px; }
 .leaf b { font-size: min(34cqw, 34cqh); line-height: 1; }
+.week { grid-template-columns: repeat(7, 1fr); align-items: start; gap: 2.5%; padding: 34% 6% 0; }
+.week i { width: 100%; aspect-ratio: .55; border-radius: 99px; background: #e3e8ef; }
+.week .on { background: var(--c); }
 .art-month img { position: absolute; right: -4%; bottom: -2%; width: 46%; height: 46%; }
 
 /* Deste */
