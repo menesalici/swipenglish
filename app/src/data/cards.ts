@@ -311,6 +311,7 @@ export const categories: Category[] = [
   {
     id: 'ulkeler', name: 'Ülkeler', color: 'blue', icon: 'globe-with-meridians',
     cards: [
+      { id: 'turkiye', en: 'Türkiye', tr: 'Türkiye', color: 'red', art: 'circle-flags:tr' },
       { id: 'germany', en: 'Germany', tr: 'Almanya', color: 'slate', art: 'circle-flags:de' },
       { id: 'america', en: 'America', tr: 'Amerika', color: 'blue', art: 'circle-flags:us' },
       { id: 'argentina', en: 'Argentina', tr: 'Arjantin', color: 'teal', art: 'circle-flags:ar' },

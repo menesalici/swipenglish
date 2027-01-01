@@ -28,6 +28,7 @@ const FIXES = {
   Courgette: 'kʊɹʒˈɛt',
   Mercury: 'mˈɜɹkjəɹi',
   Onion: 'ˈʌnjən',
+  Türkiye: 'tˈɜɹkijə',
   Uranus: 'jˈʊɹənəs',
   Zero: 'zˈɪɹO',
 }
@@ -38,8 +39,15 @@ const ALPHABET = [
   ['ɐ', 'ə'], ['ɜːɹ', 'ɜɹ'], ['ɜː', 'ɜɹ'], ['ɪə', 'iə'], ['ː', ''], ['ɾ', 'T'], ['o', 'ɔ'], ['ɹɹ', 'ɹ'],
 ]
 
+/** Cümle içinde de düzeltilmesi gereken adlar. */
+const NAMES = /\b(Türkiye)\b/
+
 async function soundsOf(text) {
   if (FIXES[text]) return FIXES[text]
+  if (NAMES.test(text)) {
+    const parts = text.split(NAMES).map((part) => part.trim()).filter(Boolean)
+    return (await Promise.all(parts.map(soundsOf))).join(' ')
+  }
   const ipa = (await phonemize(text, 'en-us')).join(' ').trim()
   return ALPHABET.reduce((sounds, [from, to]) => sounds.replaceAll(from, to), ipa)
 }
