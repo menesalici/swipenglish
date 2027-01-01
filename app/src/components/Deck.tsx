@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'rea
 import type { Card, Category } from '../data/cards'
 import { loadArt } from '../prepare'
 import { speak } from '../speak'
-import type { Direction, OpenDeck } from '../storage'
+import type { OpenDeck } from '../storage'
 import { CardArt } from './CardArt'
 import { FlashCard } from './FlashCard'
 import { BackIcon, CheckIcon, RepeatIcon } from './icons'
@@ -21,12 +21,11 @@ interface Props {
   next: { href: string; label: string } | undefined
   /** Bu deste yarım kaldıysa kaldığı yer. */
   saved: OpenDeck | undefined
-  direction: Direction
   onMark: (id: string, known: boolean) => void
   onKeep: (id: string, open: OpenDeck | null) => void
 }
 
-export function Deck({ category, back, next, saved, direction, onMark, onKeep }: Props) {
+export function Deck({ category, back, next, saved, onMark, onKeep }: Props) {
   const [cards, setCards] = useState<Card[]>(saved?.cards ?? category.cards)
   const [index, setIndex] = useState(saved?.index ?? 0)
   const [round, setRound] = useState(0)
@@ -37,8 +36,6 @@ export function Deck({ category, back, next, saved, direction, onMark, onKeep }:
   const start = useRef<{ x: number; y: number; id: number } | null>(null)
 
   const card = cards[index]
-  // Türkçeden İngilizceye çalışırken ses, kart dönmeden cevabı ele vermesin.
-  const canListen = direction === 'en-tr' || flipped
 
   const answer = useCallback((isKnown: boolean) => {
     if (!card || leaving) return
@@ -76,11 +73,11 @@ export function Deck({ category, back, next, saved, direction, onMark, onKeep }:
       else if (event.key === ' ' && card && !leaving) {
         event.preventDefault()
         setFlipped((f) => !f)
-      } else if (event.key.toLowerCase() === 's' && card && canListen) speak(card)
+      } else if (event.key.toLowerCase() === 's' && card && flipped) speak(card) // ses, kart dönmeden cevabı ele vermesin
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [answer, card, leaving, canListen])
+  }, [answer, card, leaving, flipped])
 
   const restart = (list: Card[]) => {
     setCards(list)
@@ -136,7 +133,7 @@ export function Deck({ category, back, next, saved, direction, onMark, onKeep }:
               const top = offset === 0
               // Öndeki kart giderken sıradaki kart büyüyüp öne geçer.
               const rising = offset === 1 && leaving !== 0
-              const face = <FlashCard card={c} direction={direction} flipped={top && flipped} />
+              const face = <FlashCard card={c} flipped={top && flipped} />
               return top ? (
                 <div
                   key={`${round}-${i}`}
@@ -167,7 +164,7 @@ export function Deck({ category, back, next, saved, direction, onMark, onKeep }:
             <button className="slot flip" aria-label="Kartı çevir" onClick={() => { if (!leaving) setFlipped((f) => !f) }} />
           </div>
           <p className="sr-only" aria-live="polite">
-            {(direction === 'en-tr') !== flipped ? card.en : card.tr}
+            {flipped ? card.en : card.tr}
           </p>
           <nav className="piles" aria-label="Kart işlemleri">
             <button className="pile no" onClick={() => answer(false)}>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Deck } from './components/Deck'
 import { Exam } from './components/Exam'
+import { Goal } from './components/Goal'
 import { Grammar } from './components/Grammar'
 import { Home } from './components/Home'
 import { Phrases, School, ThemePage } from './components/Lists'
@@ -9,8 +10,8 @@ import { Write } from './components/Write'
 import { decks as allDecks, themes } from './data/school'
 import { useRoute } from './route'
 import {
-  loadDecks, loadDirection, loadKnown, loadWritten, saveDecks, saveDirection, saveKnown, saveWritten,
-  type Direction, type OpenDeck,
+  loadDecks, loadGoal, loadKnown, loadWritten, saveDecks, saveGoal, saveKnown, saveWritten,
+  type Goal as GoalValue, type OpenDeck,
 } from './storage'
 
 const toggle = (set: Set<string>, id: string, on: boolean) => {
@@ -22,12 +23,11 @@ const toggle = (set: Set<string>, id: string, on: boolean) => {
 
 export function App() {
   const route = useRoute()
-  const [direction, setDirection] = useState<Direction>(loadDirection)
+  const [goal, setGoal] = useState<GoalValue | null>(loadGoal)
   const [known, setKnown] = useState<Set<string>>(loadKnown)
   const [written, setWritten] = useState<Set<string>>(loadWritten)
   const [decks, setDecks] = useState<OpenDeck[]>(loadDecks)
 
-  useEffect(() => saveDirection(direction), [direction])
   useEffect(() => saveKnown(known), [known])
   useEffect(() => saveWritten(written), [written])
   useEffect(() => saveDecks(decks), [decks])
@@ -46,6 +46,12 @@ export function App() {
       return others.length === previous.length ? previous : others
     }), [])
 
+  const chooseGoal = (next: GoalValue) => {
+    saveGoal(next)
+    setGoal(next)
+    window.location.hash = '#/'
+  }
+
   const [door, grade, no, step] = route.split('/')
   const theme = themes.find((t) => t.grade === Number(grade) && t.no === Number(no))
   const themeHref = `#/okul/${grade}/${no}`
@@ -56,10 +62,9 @@ export function App() {
       <Deck
         key={category.id}
         category={category}
-        back={door === 'okul' ? themeHref : category.cards[0]!.slots ? '#/kaliplar' : '#/'}
+        back={door === 'okul' ? themeHref : category.cards[0]!.slots ? '#/kaliplar' : '#/konular'}
         next={step === 'kelimeler' ? { href: `${themeHref}/yaz`, label: 'Şimdi yazarak dene' } : undefined}
         saved={decks.find((d) => d.category.id === category.id)}
-        direction={direction}
         onMark={mark}
         onKeep={keepDeck}
       />
@@ -72,12 +77,17 @@ export function App() {
     return <ThemePage theme={theme} known={known} written={written} />
   }
 
+  if (door === 'hedef' || (!route && goal === null)) return <Goal goal={goal} onGoal={chooseGoal} />
+
+  // Boş adres, seçime göre kendi ana ekranını açar.
+  const student = typeof goal === 'number'
+  const tab = door === 'kaliplar' || door === 'okul' || door === 'konular' ? door : student ? 'okul' : 'konular'
   return (
     <>
-      {door === 'kaliplar' ? <Phrases known={known} />
-        : door === 'okul' ? <School grade={Number(grade) || 5} known={known} />
-          : <Home known={known} decks={decks} direction={direction} onDirection={setDirection} />}
-      <Tabs door={door === 'kaliplar' || door === 'okul' ? door : ''} />
+      {tab === 'kaliplar' ? <Phrases known={known} />
+        : tab === 'okul' ? <School grade={Number(grade) || (student ? goal : 5)} goal={goal} known={known} />
+          : <Home known={known} decks={decks} goal={goal} />}
+      <Tabs door={tab} student={student || tab === 'okul'} />
     </>
   )
 }

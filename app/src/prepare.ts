@@ -41,7 +41,7 @@ export function prepare(route: string, limit: number): Promise<unknown> {
     const index = open?.index ?? 0
     cards = (open?.cards ?? category.cards).slice(index, index + 4)
   } else {
-    cards = route ? [] : [featured(decks, loadKnown()).front]
+    cards = route && route !== 'konular' ? [] : [featured(decks, loadKnown()).front]
   }
   return Promise.race([loadArt(cards), new Promise((resolve) => setTimeout(resolve, limit))])
 }

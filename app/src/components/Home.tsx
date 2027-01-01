@@ -2,22 +2,23 @@ import { useEffect } from 'react'
 import { iconUrl } from '../art'
 import { categories } from '../data/cards'
 import { featured, loadArt } from '../prepare'
-import type { Direction, OpenDeck } from '../storage'
+import type { Goal, OpenDeck } from '../storage'
 import { CardArt } from './CardArt'
-import { ForwardIcon, SwapIcon } from './icons'
+import { GoalLink } from './Goal'
+import { ForwardIcon } from './icons'
 
 interface Props {
   known: Set<string>
   decks: OpenDeck[]
-  direction: Direction
-  onDirection: (direction: Direction) => void
+  goal: Goal | null
 }
 
+/** Okulla ilgisi olmayan birine bu desteler en sonda gösterilir. */
+const SCHOOL_DECKS = ['okul-kelimeleri', 'dersler']
+const forMe = [...categories.filter((c) => !SCHOOL_DECKS.includes(c.id)), ...categories.filter((c) => SCHOOL_DECKS.includes(c.id))]
 const total = categories.reduce((sum, c) => sum + c.cards.length, 0)
 
-export function Home({ known, decks, direction, onDirection }: Props) {
-  const [from, to] = direction === 'en-tr' ? ['İngilizce', 'Türkçe'] : ['Türkçe', 'İngilizce']
-  const [fromCode, toCode] = direction === 'en-tr' ? ['EN', 'TR'] : ['TR', 'EN']
+export function Home({ known, decks, goal }: Props) {
   const { open, category, front, index, left } = featured(decks, known)
 
   // Boş kalınca her destenin ilk kartlarını indir; desteler beklemeden açılır.
@@ -36,13 +37,7 @@ export function Home({ known, decks, direction, onDirection }: Props) {
     <main className="page">
       <header className="page-head">
         <h1>SwipEnglish</h1>
-        <button
-          className="direction"
-          aria-label={`Yön: ${from} - ${to}. Değiştir`}
-          onClick={() => onDirection(direction === 'en-tr' ? 'tr-en' : 'en-tr')}
-        >
-          <span>{fromCode}</span><SwapIcon /><span>{toCode}</span>
-        </button>
+        <GoalLink goal={goal} />
       </header>
 
       <a className="hero" href={`#/${category.id}`}>
@@ -63,7 +58,7 @@ export function Home({ known, decks, direction, onDirection }: Props) {
           <span>{total} kelimeden {categories.reduce((sum, c) => sum + c.cards.filter((card) => known.has(card.id)).length, 0)} tamam</span>
         </div>
         <ul className="tiles">
-          {categories.map((c) => {
+          {(typeof goal === 'number' ? categories : forMe).map((c) => {
             const done = c.cards.filter((card) => known.has(card.id)).length
             return (
               <li key={c.id}>

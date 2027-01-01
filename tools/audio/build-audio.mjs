@@ -27,7 +27,9 @@ const RECIPE = `${VOICE} ${SPEED} v1`
 const FIXES = {
   Antalya: 'ɑntˈɑljə',
   Ayşe: 'ˈIʃɛ',
+  Cotton: 'kˈɑtᵊn',
   Courgette: 'kʊɹʒˈɛt',
+  Croissant: 'kɹəsˈɑnt',
   Kazakhstan: 'kˌɑzəkstˈɑn',
   Kyrgyzstan: 'kˈɪɹɡɪstˌɑn',
   Mercury: 'mˈɜɹkjəɹi',
@@ -45,7 +47,7 @@ const ALPHABET = [
 ]
 
 /** Cümle içinde de düzeltilmesi gereken kelimeler. */
-const NAMES = /\b(Antalya|Ayşe|Kazakhstan|Kyrgyzstan|raincoat|Türkiye)\b/i
+const NAMES = /\b(Antalya|Ayşe|cotton|croissant|Kazakhstan|Kyrgyzstan|raincoat|Türkiye)\b/i
 
 async function soundsOf(text) {
   const fixed = FIXES[text] ?? FIXES[text[0].toUpperCase() + text.slice(1)]

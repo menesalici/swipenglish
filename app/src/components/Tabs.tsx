@@ -1,15 +1,16 @@
 import { CardsIcon, ChatIcon, SchoolIcon } from './icons'
 
+const SCHOOL = { door: 'okul', label: 'Okul', Icon: SchoolIcon }
 const TABS = [
-  { door: '', label: 'Konular', Icon: CardsIcon },
+  { door: 'konular', label: 'Konular', Icon: CardsIcon },
   { door: 'kaliplar', label: 'Kalıplar', Icon: ChatIcon },
-  { door: 'okul', label: 'Okul', Icon: SchoolIcon },
 ]
 
-export function Tabs({ door }: { door: string }) {
+/** Okul sekmesi yalnızca okul için öğrenene, en başta görünür. */
+export function Tabs({ door, student }: { door: string; student: boolean }) {
   return (
     <nav className="tabs" aria-label="Bölümler">
-      {TABS.map(({ door: id, label, Icon }) => (
+      {(student ? [SCHOOL, ...TABS] : TABS).map(({ door: id, label, Icon }) => (
         <a key={id} href={`#/${id}`} aria-current={id === door ? 'page' : undefined}><Icon />{label}</a>
       ))}
     </nav>

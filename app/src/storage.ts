@@ -1,7 +1,8 @@
 import type { Card, Category } from './data/cards'
 import { decks as allDecks } from './data/school'
 
-export type Direction = 'en-tr' | 'tr-en'
+/** Ne için öğreniyor: okul için ise sınıfı, kendisi için ise 'me'. */
+export type Goal = number | 'me'
 
 /** Yarım kalan deste. Listede en son oynanan deste en baştadır. */
 export interface OpenDeck {
@@ -13,7 +14,7 @@ export interface OpenDeck {
 
 const KNOWN = 'swipenglish.known'
 const WRITTEN = 'swipenglish.written'
-const DIRECTION = 'swipenglish.direction'
+const GOAL = 'swipenglish.goal'
 const DECKS = 'swipenglish.decks'
 
 // Gizli sekmede localStorage kapalı olabilir; uygulama yine de çalışmalı.
@@ -47,8 +48,12 @@ export const saveKnown = (known: Set<string>) => write(KNOWN, JSON.stringify([..
 export const loadWritten = () => new Set(readList(WRITTEN).filter((v) => typeof v === 'string'))
 export const saveWritten = (written: Set<string>) => write(WRITTEN, JSON.stringify([...written]))
 
-export const loadDirection = (): Direction => (read(DIRECTION) === 'tr-en' ? 'tr-en' : 'en-tr')
-export const saveDirection = (direction: Direction) => write(DIRECTION, direction)
+/** Daha sorulmadıysa null. */
+export const loadGoal = (): Goal | null => {
+  const saved = read(GOAL)
+  return saved === 'me' ? 'me' : Number(saved) || null
+}
+export const saveGoal = (goal: Goal) => write(GOAL, String(goal))
 
 /**
  * Kayıttaki kartlardan biri artık yoksa o deste atlanır ve baştan başlar.

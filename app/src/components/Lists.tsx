@@ -2,6 +2,8 @@ import type { ReactNode } from 'react'
 import { iconUrl } from '../art'
 import { situations } from '../data/phrases'
 import { grades, themeColor, THEME_ICONS, themes, type Theme } from '../data/school'
+import type { Goal } from '../storage'
+import { GoalLink } from './Goal'
 import { BackIcon, CardsIcon, ChatIcon, ForwardIcon, PenIcon, PuzzleIcon, SheetIcon } from './icons'
 
 const count = (cards: { id: string }[], set: Set<string>) => cards.filter((card) => set.has(card.id)).length
@@ -26,11 +28,11 @@ export function Phrases({ known }: { known: Set<string> }) {
   )
 }
 
-export function School({ grade, known }: { grade: number; known: Set<string> }) {
+export function School({ grade, goal, known }: { grade: number; goal: Goal | null; known: Set<string> }) {
   const list = themes.filter((t) => t.grade === grade)
   return (
     <main className="page">
-      <header className="page-head"><h1>Okul</h1></header>
+      <header className="page-head"><h1>Okul</h1><GoalLink goal={goal} /></header>
       <nav className="grades" aria-label="Sınıf seç">
         {grades.map((g) => <a key={g} href={`#/okul/${g}`} aria-current={g === grade ? 'page' : undefined}>{g}<span className="sr-only">. sınıf</span></a>)}
       </nav>
@@ -39,6 +41,9 @@ export function School({ grade, known }: { grade: number; known: Set<string> }) 
           <h2>{grade}. sınıf temaları</h2>
           <span>{list.reduce((sum, t) => sum + t.wordCount, 0)} kelime</span>
         </div>
+        {!list.some((t) => t.content) && (
+          <p className="lead">{grade}. sınıf henüz hazır değil. Bu arada <a href="#/konular">Konular</a> ve <a href="#/kaliplar">Kalıplar</a> ile çalışabilirsin.</p>
+        )}
         <ul className="rows">
           {list.map((t) => {
             const inside = (

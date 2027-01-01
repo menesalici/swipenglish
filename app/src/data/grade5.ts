@@ -1,14 +1,14 @@
 import type { ThemeSource } from './school.ts'
 
 /**
- * 5. sınıfın sekiz teması. Kelimeler MEB programındaki listedir ve cards.ts içindeki kartları id ile çağırır;
+ * 5. sınıfın sekiz teması. Kelimeler MEB programındaki liste ve ders kitabının sözlüğüdür; cards.ts içindeki kartları id ile çağırır;
  * kalıplar phrases.ts içindeki bir durumdur. Cümleleri ve yazılı sorularını biz yazdık.
  */
 export const grade5: Record<number, ThemeSource> = {
   1: {
     title: 'School Life',
     about: 'Okul, kulüpler, ülkeler',
-    words: 'department gate noise uniform lab sports-field secretary coach assistant shouting conference-hall canteen library notice-board administration-department fight drama-club maths-club technology-club environment-club art-club music-club sports-club chess-club science-club film-club ballet-club folk-dance-club organise solve arrange turkiye azerbaijan kazakhstan kyrgyzstan uzbekistan turkmenistan northern-cyprus usa uk canada australia france italy spain argentina brazil china japan mexico russia south-korea',
+    words: 'department gate noise uniform lab sports-field secretary coach assistant shouting conference-hall canteen library notice-board administration-department fight drama-club maths-club technology-club environment-club art-club music-club sports-club chess-club science-club film-club ballet-club folk-dance-club organise solve arrange turkiye azerbaijan kazakhstan kyrgyzstan uzbekistan turkmenistan northern-cyprus usa uk canada australia france italy spain argentina brazil china japan mexico russia south-korea country greece scotland thailand headmaster rule obey respect protect law safe school-club science-lab national-day art-exhibition fountain high-heels chew-gum species utterance',
     talk: 'okulda',
     grammar: [
       {
@@ -60,7 +60,7 @@ export const grade5: Record<number, ThemeSource> = {
   2: {
     title: 'Classroom Life',
     about: 'Sınıf, dersler, günler, saat',
-    words: 'rubbish attention running careful shout smile raise-a-hand follow borrow lend tidy leave forget bring hang hold-on quietly loudly carefully slowly maths turkish science social-studies foreign-language english religion-and-morals art music pe it drama timetable day week weekday weekend morning afternoon noon break lunch double-lessons start finish rubbish-bin board poster seat bookshelf rubber dictionary board-marker pencil-case material sheet notebook desk monday tuesday wednesday thursday friday saturday sunday half-past past-time oclock quarter minute',
+    words: 'rubbish attention running careful shout smile raise-a-hand follow borrow lend tidy leave forget bring hang hold-on quietly loudly carefully slowly maths turkish science social-studies foreign-language english religion-and-morals art music pe it drama timetable day week weekday weekend morning afternoon noon break lunch double-lessons start finish rubbish-bin board poster seat bookshelf rubber dictionary board-marker pencil-case material sheet notebook desk monday tuesday wednesday thursday friday saturday sunday half-past past-time oclock quarter minute crayon glue scissors ruler school-bag smart-board elective-lesson teamwork wrestling horseback-riding horseback-javelin',
     talk: 'sinifta',
     grammar: [
       {
@@ -112,7 +112,7 @@ export const grade5: Record<number, ThemeSource> = {
   3: {
     title: 'Personal Life',
     about: 'Vücut, giysiler, günlük işler',
-    words: 'neck finger arm body eye face foot hair hand head nose tooth teeth height leg thin average curly straight round square-shape tall short wavy oval belt trousers ring bag boots cap coat costume dress earrings fashion glasses gloves handbag hat jacket jeans jumper necklace raincoat scarf headscarf shirt shoes shorts skirt sock sunglasses t-shirt umbrella watch silver clothing bow outfit own try-on wear create thick trendy comfortable ordinary fancy different cool computer book magazine music video-game map path adventure adventurer fashion-show watch-verb draw read go-shopping go-out travel smile find daily general rarely sometimes always never',
+    words: 'neck finger arm body eye face foot hair hand head nose tooth teeth height leg thin average curly straight round square-shape tall short wavy oval belt trousers ring bag boots cap coat costume dress earrings fashion glasses gloves handbag hat jacket jeans jumper necklace raincoat scarf headscarf shirt shoes shorts skirt sock sunglasses t-shirt umbrella watch silver clothing bow outfit own try-on wear create thick trendy comfortable ordinary fancy different cool computer book magazine music video-game map path adventure adventurer fashion-show watch-verb draw read go-shopping go-out travel smile find daily general rarely sometimes always never spring summer autumn winter accessories backpack casual-clothes cotton silk wool fabric recycled dark light-colour loose medium-height fashionable stylish fairy',
     talk: 'giyim',
     grammar: [
       {
@@ -164,7 +164,7 @@ export const grade5: Record<number, ThemeSource> = {
   4: {
     title: 'Family Life',
     about: 'Ailece yapılanlar, hobiler',
-    words: 'couple role task focus resting tidying pet-care organisation brush take-care organise everyday specific hers his mine yours board-game beach barbecue bicycle camera festival guitar hobby holiday member museum photograph photo tent party computer-game forest scooter piano cooking camping cycling dancing fishing playing-golf swimming playing-football have-a-picnic relax join active usual',
+    words: 'couple role task focus resting tidying pet-care organisation brush take-care organise everyday specific hers his mine yours board-game beach barbecue bicycle camera festival guitar hobby holiday member museum photograph photo tent party computer-game forest scooter piano cooking camping cycling dancing fishing playing-golf swimming playing-football have-a-picnic relax join active usual breakfast flower job diary newspaper art-museum get-on-well unusual',
     talk: 'ailece',
     grammar: [
       {
@@ -216,7 +216,7 @@ export const grade5: Record<number, ThemeSource> = {
   5: {
     title: 'Life in the Neighbourhood & City',
     about: 'Şehirdeki yerler, evin bölümleri',
-    words: 'corner square gym coast street-fair hall sports-centre art-gallery shop castle tower site museum mosque town cycle fish-verb jump guide joke experience attend social ancient close famous crowded quiet modern traditional peaceful brand-new local best easily take-a-tour attend-an-event take-a-photograph hire flat kitchen bathroom bedroom sitting-room dining-room toilet garden garage balcony terrace corridor floor lift roof bookcase sofa armchair bed cupboard fridge oven lamp knife spoon fork plate wardrobe dishwasher shelf ground repair wide wooden metal plastic bright light comfortable bottom top glass steel handmade inside outside',
+    words: 'corner square gym coast street-fair hall sports-centre art-gallery shop castle tower site museum mosque town cycle fish-verb jump guide joke experience attend social ancient close famous crowded quiet modern traditional peaceful brand-new local best easily take-a-tour attend-an-event take-a-photograph hire flat kitchen bathroom bedroom sitting-room dining-room toilet garden garage balcony terrace corridor floor lift roof bookcase sofa armchair bed cupboard fridge oven lamp knife spoon fork plate wardrobe dishwasher shelf ground repair wide wooden metal plastic bright light comfortable bottom top glass steel handmade inside outside neighbourhood playground cinema skyscraper caravan double-decker-bus location information furniture table chair pillow expensive',
     talk: 'mahallede',
     grammar: [
       {
@@ -268,7 +268,7 @@ export const grade5: Record<number, ThemeSource> = {
   6: {
     title: 'Life in the World',
     about: 'Yemekler, restoran, tarifler',
-    words: 'dairy nuts beef beans sweet biscuit jam oil lemon top bottom bit amount soup salad spices sugar butter salt pasta flour bread tuna tart garlic meat plate recipe boil cut wash dry heat taste contain need mash prepare slice cook fresh home-made boiled healthy light sweet-taste fatty special carefully slowly quickly put-on-weight lose-weight at-the-top-of sauce tip bowl chef dessert drink order service side tasting quality meal main-dish starter order-verb serve book-verb pay smell recommend reserve empty tasty delicious book-a-table pay-in-cash',
+    words: 'dairy nuts beef beans sweet biscuit jam oil lemon top bottom bit amount soup salad spices sugar butter salt pasta flour bread tuna tart garlic meat plate recipe boil cut wash dry heat taste contain need mash prepare slice cook fresh home-made boiled healthy light sweet-taste fatty special carefully slowly quickly put-on-weight lose-weight at-the-top-of sauce tip bowl chef dessert drink order service side tasting quality meal main-dish starter order-verb serve book-verb pay smell recommend reserve empty tasty delicious book-a-table pay-in-cash waiter customer reservation dish cuisine ingredient pepper corn mashed-potato fruit-juice soda-water pancake croissant pie cinnamon baking-powder dough grilled stir teaspoon tablespoon',
     talk: 'restoranda',
     grammar: [
       {
@@ -320,7 +320,7 @@ export const grade5: Record<number, ThemeSource> = {
   7: {
     title: 'Life in Nature',
     about: 'Hayvanlar ve yaşadıkları yerler',
-    words: 'lion tiger bear wolf giraffe monkey elephant zebra penguin parrot snake crocodile gorilla leopard whale eagle shark seal seagull bird insect reptile mammal tail tusk paw wing farm field forest jungle river coast savanna ocean sky national-park attack move hunt run survive talk fly climb swing wild huge enormous furry quiet scary quick strong dangerous fast slow',
+    words: 'lion tiger bear wolf giraffe monkey elephant zebra penguin parrot snake crocodile gorilla leopard whale eagle shark seal seagull bird insect reptile mammal tail tusk paw wing farm field forest jungle river coast savanna ocean sky national-park attack move hunt run survive talk fly climb swing wild huge enormous furry quiet scary quick strong dangerous fast slow bee cheetah feather flipper grass mountain habitat weak curiosity communicate interact',
     talk: 'hayvan-sohbeti',
     grammar: [
       {
@@ -372,7 +372,7 @@ export const grade5: Record<number, ThemeSource> = {
   8: {
     title: 'Life in the Universe & Future',
     about: 'Yeryüzü, tatil ve planlar',
-    words: 'climate continent desert valley lake ocean rock season sky temperature sand-dune river coral-reef canyon island rise tourism holiday summer-holiday half-term-holiday pack recommend need explore visit fun peaceful historical magical amazing famous calm including opportunity tower tour journey trip sightseeing beach museum zoo amusement-park view bridge jolly seaside destination sandcastle seashell invite involve rest book-verb relax',
+    words: 'climate continent desert valley lake ocean rock season sky temperature sand-dune river coral-reef canyon island rise tourism holiday summer-holiday half-term-holiday pack recommend need explore visit fun peaceful historical magical amazing famous calm including opportunity tower tour journey trip sightseeing beach museum zoo amusement-park view bridge jolly seaside destination sandcastle seashell invite involve rest book-verb relax hill deer giant sightseeing-tour riding-a-camel scuba-diving snorkelling make-a-wish',
     talk: 'tatil',
     grammar: [
       {
